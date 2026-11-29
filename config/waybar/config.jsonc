@@ -13,7 +13,36 @@
       "hyprland/workspaces",
       "hyprland/window"
     ],
-    "modules-center": [],
+    "modules-center": [
+      "group/media"
+    ],
+    "group/media": {
+      "orientation": "horizontal",
+      "modules": [
+        "image#media-cover",
+        "custom/media",
+        "custom/media-watch"
+      ]
+    },
+    "custom/media-watch": {
+      "exec": "~/.config/waybar/scripts/media-watch.sh",
+      "format": ""
+    },
+    "image#media-cover": {
+      "exec": "~/.config/waybar/scripts/media-cover.sh",
+      "size": 20,
+      "interval": 1,
+      "on-click": "playerctl -p ketai,%any play-pause",
+      "signal": 8
+    },
+    "custom/media": {
+      "exec": "~/.config/waybar/scripts/media-title.sh",
+      "interval": 1,
+      "max-length": 30,
+      "align": 0,
+      "on-click": "playerctl -p ketai,%any play-pause",
+      "signal": 8
+    },
     "modules-right": [
       "tray",
       "custom/keyboard",
@@ -67,7 +96,7 @@
     "custom/keyboard": {
       "exec": "~/.config/waybar/scripts/keyboard-layout.sh --status",
       "return-type": "json",
-      "interval": 2,
+      "interval": 1,
       "on-click": "~/.config/waybar/scripts/keyboard-layout.sh --menu",
       "on-click-right": "~/.config/waybar/scripts/keyboard-layout.sh --cycle",
       "on-click-middle": "~/.config/waybar/scripts/keyboard-layout.sh --ime-toggle",
@@ -92,7 +121,36 @@
       "hyprland/workspaces",
       "hyprland/window"
     ],
-    "modules-center": [],
+    "modules-center": [
+      "group/media"
+    ],
+    "group/media": {
+      "orientation": "horizontal",
+      "modules": [
+        "image#media-cover",
+        "custom/media",
+        "custom/media-watch"
+      ]
+    },
+    "custom/media-watch": {
+      "exec": "~/.config/waybar/scripts/media-watch.sh",
+      "format": ""
+    },
+    "image#media-cover": {
+      "exec": "~/.config/waybar/scripts/media-cover.sh",
+      "size": 20,
+      "interval": 1,
+      "on-click": "playerctl -p ketai,%any play-pause",
+      "signal": 8
+    },
+    "custom/media": {
+      "exec": "~/.config/waybar/scripts/media-title.sh",
+      "interval": 1,
+      "max-length": 30,
+      "align": 0,
+      "on-click": "playerctl -p ketai,%any play-pause",
+      "signal": 8
+    },
     "modules-right": [
       "custom/keyboard",
       "clock"
@@ -124,7 +182,7 @@
     "custom/keyboard": {
       "exec": "~/.config/waybar/scripts/keyboard-layout.sh --status",
       "return-type": "json",
-      "interval": 2,
+      "interval": 1,
       "on-click": "~/.config/waybar/scripts/keyboard-layout.sh --menu",
       "on-click-right": "~/.config/waybar/scripts/keyboard-layout.sh --cycle",
       "on-click-middle": "~/.config/waybar/scripts/keyboard-layout.sh --ime-toggle",

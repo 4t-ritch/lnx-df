@@ -33,7 +33,7 @@ class LayoutTests(unittest.TestCase):
         bars = json.loads((ROOT / 'config.jsonc').read_text())
         for bar in bars:
             self.assertEqual(bar['modules-left'], ['hyprland/workspaces', 'hyprland/window'])
-            self.assertEqual(bar['modules-center'], [])
+            self.assertEqual(bar['modules-center'], ['group/media'])
             self.assertEqual(bar['custom/keyboard']['on-click'],
                              '~/.config/waybar/scripts/keyboard-layout.sh --menu')
         self.assertEqual(bars[0]['modules-right'], ['tray', 'custom/keyboard', 'clock'])

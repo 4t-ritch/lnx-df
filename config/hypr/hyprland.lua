@@ -546,6 +546,10 @@ hl.bind("SUPER + SHIFT" .. " + " .. "F", hl.dsp.window.fullscreen({ mode = "maxi
 
 hl.bind("SUPER + SHIFT" .. " + " .. "P", hl.dsp.window.pin())
 
+-- Media: restart/previous track and next track
+hl.bind(mainMod .. " + " .. "bracketleft", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-prev.sh"))
+hl.bind(mainMod .. " + " .. "bracketright", hl.dsp.exec_cmd("playerctl -p ketai,%any next"))
+
 -- Cambiar al workspace local N del monitor en foco con mainMod + [0-9]
 
 hl.bind(mainMod .. " + " .. 1, hl.dsp.exec_cmd("~/.config/hypr/scripts/ws-goto.sh 1"))

@@ -176,3 +176,14 @@ window.HDMI-A-1 #workspaces button {
   min-width: 14px;
   padding: 0 4px;
 }
+
+#image.media-cover {
+  margin: 5px 0;
+  padding: 0;
+  margin-right: 6px;
+}
+
+#custom-media {
+  color: @paper;
+  font-family: monospace;
+}
