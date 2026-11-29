@@ -1,0 +1,8 @@
+[SddmGreeterTheme]
+Name=lnx classic
+Description=Plain 1990s-2005 style login window matching the desktop palette
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6
