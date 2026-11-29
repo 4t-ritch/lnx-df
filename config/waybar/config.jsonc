@@ -10,8 +10,7 @@
       "DP-2"
     ],
     "modules-left": [
-      "hyprland/workspaces",
-      "hyprland/window"
+      "hyprland/workspaces"
     ],
     "modules-center": [
       "group/media"
@@ -75,7 +74,7 @@
     "tray": {
       "icon-size": 18,
       "show-passive-items": true,
-      "spacing": 10
+      "spacing": 6
     },
     "custom/notification": {
       "tooltip": false,
@@ -118,8 +117,7 @@
       "HDMI-A-1"
     ],
     "modules-left": [
-      "hyprland/workspaces",
-      "hyprland/window"
+      "hyprland/workspaces"
     ],
     "modules-center": [
       "group/media"

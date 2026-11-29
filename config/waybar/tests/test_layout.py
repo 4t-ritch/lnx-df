@@ -32,7 +32,7 @@ class LayoutTests(unittest.TestCase):
     def test_existing_workspace_keyboard_and_tray_layout_is_preserved(self):
         bars = json.loads((ROOT / 'config.jsonc').read_text())
         for bar in bars:
-            self.assertEqual(bar['modules-left'], ['hyprland/workspaces', 'hyprland/window'])
+            self.assertEqual(bar['modules-left'], ['hyprland/workspaces'])
             self.assertEqual(bar['modules-center'], ['group/media'])
             self.assertEqual(bar['custom/keyboard']['on-click'],
                              '~/.config/waybar/scripts/keyboard-layout.sh --menu')

@@ -6,6 +6,15 @@ set -euo pipefail
 # /StatusNotifierWatcher object Waybar expects, so Steam/Vesktop tray icons
 # silently disappear. Quit kded6 before starting Waybar so Waybar becomes the
 # watcher.
+# kded6 is D-Bus activated again later and loads its tray watcher on demand
+# (autoload=false does not stop it), taking the name back on every Waybar
+# reload. Mask its D-Bus activation for this user; Plasma is not used here.
+mask="${XDG_DATA_HOME:-$HOME/.local/share}/dbus-1/services/org.kde.kded6.service"
+if [ ! -f "$mask" ]; then
+  mkdir -p "$(dirname "$mask")"
+  printf '[D-BUS Service]\nName=org.kde.kded6\nExec=/bin/false\n' >"$mask"
+  busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ReloadConfig >/dev/null 2>&1 || true
+fi
 kquitapp6 kded6 >/dev/null 2>&1 || pkill kded6 >/dev/null 2>&1 || true
 
 # Network and Bluetooth are handled by dedicated Waybar modules. If their

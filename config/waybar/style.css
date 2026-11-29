@@ -125,12 +125,9 @@ window#waybar.empty #window {
 }
 
 #tray {
-  padding: 0 10px;
+  padding: 0 8px;
 }
 
-#tray > widget {
-  min-width: 18px;
-}
 
 /* Technical readouts retain monospace and Nerd Font icon fallbacks. */
 #custom-keyboard,
