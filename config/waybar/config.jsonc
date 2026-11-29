@@ -39,6 +39,7 @@
       "sort-by": "id",
       "all-outputs": false,
       "format": "{name}",
+      "tooltip": false,
       "on-scroll-up": "~/.config/hypr/scripts/ws-cycle.sh prev",
       "on-scroll-down": "~/.config/hypr/scripts/ws-cycle.sh next"
     },
@@ -116,6 +117,7 @@
       "sort-by": "id",
       "all-outputs": false,
       "format": "{name}",
+      "tooltip": false,
       "on-scroll-up": "~/.config/hypr/scripts/ws-cycle.sh prev",
       "on-scroll-down": "~/.config/hypr/scripts/ws-cycle.sh next"
     },
