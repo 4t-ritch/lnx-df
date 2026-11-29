@@ -225,7 +225,8 @@ class SyncYoutubeDL(YoutubeDL):
         params = dict(params)
         self.live_progress = '__YT_PROGRESS__' in params.get('progress_template', {}).get('download', '')
         self.current_progress = None
-        self.counts = dict(downloaded=0, skipped=0, failed=0, unavailable=0)
+        self.counts = dict(downloaded=0, skipped=0, failed=0, unavailable=0, duplicate=0)
+        self.seen = {}
         self.total = None
         self.current = None
         if self.live_progress:
@@ -299,7 +300,7 @@ class SyncYoutubeDL(YoutubeDL):
     def summary(self):
         c = self.counts
         print(f"__YT_SUMMARY__{c['downloaded']}|{c['skipped']}|{c['failed']}|{c['unavailable']}|"
-              f"{self.total or sum(c.values())}", flush=True)
+              f"{self.total or sum(c.values())}|{c['duplicate']}", flush=True)
 
     def emit_progress(self, data):
         if self.current_progress is not None:
@@ -339,14 +340,33 @@ class SyncYoutubeDL(YoutubeDL):
                 raise SyncError(f'Refusing symlink in download path: {path}')
         return path
 
-    def item_key(self, info):
+    def predicted_path(self, info):
+        predicted = Path(self.prepare_filename(info))
+        if predicted.is_absolute():
+            try:
+                predicted = predicted.relative_to(self.root)
+            except ValueError as err:
+                raise SyncError('Output must be inside the download directory.') from err
+        return predicted
+
+    def legacy_key(self, info):
         return f"{info.get('extractor_key', 'Youtube')}:{info['id']}:{'audio' if self.audio else 'video'}"
+
+    def item_key(self, info):
+        # The same video in two playlists is two items: one copy per folder.
+        folder = self.predicted_path(info).parent.as_posix()
+        return f'{self.legacy_key(info)}:{folder}'
 
     def save(self, key, path, health):
         with self.locked():
             # Merge with items other concurrent runs may have saved meanwhile.
             self.state = self.read_state()
-            self.state['items'][key] = dict(path=str(path.relative_to(self.root)), **health)
+            relative = str(path.relative_to(self.root))
+            self.state['items'][key] = dict(path=relative, **health)
+            # Migrate a folder-less legacy entry once it is recorded under its folder key.
+            legacy = key.rsplit(':', 1)[0]
+            if self.state['items'].get(legacy, {}).get('path') == relative:
+                del self.state['items'][legacy]
             self._write_state()
 
     def _write_state(self):
@@ -374,7 +394,17 @@ class SyncYoutubeDL(YoutubeDL):
 
     def locate(self, info):
         key = self.item_key(info)
+        predicted = self.predicted_path(info)
         previous = self.state['items'].get(key)
+        legacy = self.state['items'].get(self.legacy_key(info))
+        # Legacy entries were keyed by video only; reuse one only inside its own folder.
+        if legacy is not None:
+            if not isinstance(legacy, dict) or not isinstance(legacy.get('path'), str):
+                raise SyncError('Invalid sync item; refusing to modify any files.')
+            self.checked_path(legacy['path'])
+        if (previous is None and isinstance(legacy, dict) and isinstance(legacy.get('path'), str)
+                and Path(legacy['path']).parent == predicted.parent):
+            previous = legacy
         if previous is not None:
             if not isinstance(previous, dict) or not isinstance(previous.get('path'), str):
                 raise SyncError('Invalid sync item; refusing to modify any files.')
@@ -384,19 +414,14 @@ class SyncYoutubeDL(YoutubeDL):
             if self.audio or path.exists():
                 return path, previous
             # A deleted video must not pin a new download to an obsolete name.
-        predicted = Path(self.prepare_filename(info))
-        if predicted.is_absolute():
-            try:
-                predicted = predicted.relative_to(self.root)
-            except ValueError as err:
-                raise SyncError('Output must be inside the download directory.') from err
         path = self.checked_path(str(predicted))
         if self.audio:
             path = path.with_suffix('.ogg')
         # Adopt old downloads by embedded source URL, even after a title change.
         candidates = sorted(path.parent.iterdir()) if path.parent.is_dir() else []
         unreadable = []
-        reserved = {item['path'] for item_key, item in self.state['items'].items() if item_key != key}
+        reserved = {item['path'] for item_key, item in self.state['items'].items()
+                    if item_key not in {key, self.legacy_key(info)}}
         for candidate in candidates:
             if candidate.suffix.lower() not in MEDIA or candidate.is_symlink() or not candidate.is_file():
                 continue
@@ -470,6 +495,15 @@ class SyncYoutubeDL(YoutubeDL):
             self.total = max(self.total or 0, int(total))
         index = info.get('playlist_index') or sum(self.counts.values()) + 1
         self.current = (index, info.get('title') or info['id'])
+        # A video listed twice in the same playlist maps to one file on disk.
+        listed = (info.get('playlist_id'), key, info.get('playlist_index'))
+        if info.get('playlist_index') is not None and listed[:2] in self.seen:
+            self.counts['duplicate'] += 1
+            print(f"__YT_DUP__{index}|{self.total or ''}|{self.seen[listed[:2]]}|{clean(self.current[1])}", flush=True)
+            self.current = None
+            return
+        if info.get('playlist_index') is not None:
+            self.seen.setdefault(listed[:2], index)
         try:
             with self.locked(key):
                 with self.locked():

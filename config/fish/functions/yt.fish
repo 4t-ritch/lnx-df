@@ -142,6 +142,7 @@ function yt --description 'yt-dlp downloader with progress and audio/video modes
     if test -f "$bundle"
       set python_env "PYTHONPATH="(string join : -- "$bundle" $PYTHONPATH)
     end
+    set -l duplicates
     env $python_env python3 "$helper" --cookies-from-browser brave --quiet --no-warnings --progress --newline \
       --progress-template "__YT_PROGRESS__%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(progress.filename)s" \
       --print 'after_move:__YT_DONE__%(filepath)s' \
@@ -178,13 +179,22 @@ function yt --description 'yt-dlp downloader with progress and audio/video modes
           else
             printf '\r\e[2K\e[31m✗\e[0m %s%s — failed\n    %s\n' "$counter" "$name" "$f[5]" >&2
           end
+        else if string match -qr '^__YT_DUP__' -- $line
+          set -l f (string split -m 3 '|' -- (string replace -r '^__YT_DUP__' '' -- "$line"))
+          printf '\r\e[2K'
+          set -a duplicates "  [$f[1]] $f[4] (same as #$f[3])"
         else if string match -qr '^__YT_SUMMARY__' -- $line
           set -l f (string split '|' -- (string replace -r '^__YT_SUMMARY__' '' -- "$line"))
           printf '\r\e[2K\n%s of %s: \e[32m%s downloaded\e[0m, %s already present' \
             (math $f[1] + $f[2]) $f[5] $f[1] $f[2]
           test "$f[3]" -gt 0; and printf ', \e[31m%s failed\e[0m' $f[3]
           test "$f[4]" -gt 0; and printf ', \e[33m%s unavailable\e[0m' $f[4]
+          set -q f[6]; and test "$f[6]" -gt 0; and printf ', \e[35m%s duplicated in the playlist\e[0m' $f[6]
           printf '\n'
+          if set -q duplicates[1]
+            printf '\nDuplicated in the playlist:\n'
+            printf '%s\n' $duplicates
+          end
         else if string match -qr '^__YT_DONE__' -- $line
           set -l filepath (string replace -r '^__YT_DONE__' '' -- "$line")
           printf '\r\e[2KDownloaded: %s\n' "$filepath"

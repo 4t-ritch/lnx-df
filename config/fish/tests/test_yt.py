@@ -34,7 +34,8 @@ if os.environ.get('YT_STRUCTURED'):
     print('__YT_ITEM__skipped|1|3|P/a.ogg')
     print('__YT_ITEM__downloaded|2|3|P/b.ogg')
     print('__YT_FAIL__unavailable|||abc|Video unavailable')
-    print('__YT_SUMMARY__1|1|0|1|3')
+    print('__YT_DUP__3|3|2|b')
+    print('__YT_SUMMARY__1|1|0|1|3|1')
     sys.exit(1)
 template = args[args.index('--progress-template') + 1]
 output = args[args.index('-o') + 1]
@@ -269,6 +270,8 @@ class YtTests(unittest.TestCase):
         self.assertNotIn('a.ogg\n', out)
         self.assertIn('abc — unavailable\n    Video unavailable\n', err)
         self.assertIn('2 of 3: \x1b[32m1 downloaded\x1b[0m, 1 already present, \x1b[33m1 unavailable', out)
+        self.assertIn('1 duplicated in the playlist', out)
+        self.assertIn('Duplicated in the playlist:\n  [3] b (same as #2)\n', out)
 
     def test_existing_invalid_arguments(self):
         for args in [[], ['-a', '-v', 'url'], ['--unknown', 'url']]:

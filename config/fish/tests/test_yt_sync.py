@@ -264,7 +264,46 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(second.returncode, 0, second.stderr)
         self.assertNotIn('__YT_ITEM__downloaded', second.stdout)
         self.assertIn('__YT_ITEM__skipped|1||Playlist/Artist - Song.webm', second.stdout)
-        self.assertIn('__YT_SUMMARY__0|1|0|0|1', second.stdout)
+        self.assertIn('__YT_SUMMARY__0|1|0|0|1|0', second.stdout)
+
+    def test_same_video_in_another_playlist_folder_is_downloaded_again(self):
+        first, second = self.info(), self.info()
+        second['playlist_title'] = 'Other'
+        with self.downloader() as y:
+            y.process_info(first)
+            y.process_info(second)
+            paths = sorted(e['path'] for e in y.state['items'].values())
+        self.assertEqual(paths, ['Other/Artist - Song.webm', 'Playlist/Artist - Song.webm'])
+        self.assertTrue((self.dest / 'Other/Artist - Song.webm').is_file())
+
+    def test_legacy_entry_is_reused_only_in_its_own_folder(self):
+        with self.downloader() as y:
+            y.process_info(self.info())
+            key = y.item_key(self.info())
+            state = json.loads((self.dest / '.yt-sync.json').read_text())
+        legacy = key.rsplit(':', 1)[0]
+        state['items'] = {legacy: state['items'][key]}
+        (self.dest / '.yt-sync.json').write_text(json.dumps(state))
+        other = self.info()
+        other['playlist_title'] = 'Other'
+        with self.downloader() as y, \
+                patch.object(self.sync.YoutubeDL, 'process_info', side_effect=AssertionError('redownload')):
+            y.process_info(self.info())
+            self.assertEqual(set(y.state['items']), {key})
+        with self.downloader() as y:
+            y.process_info(other)
+        self.assertTrue((self.dest / 'Other/Artist - Song.webm').is_file())
+
+    def test_duplicate_playlist_entries_are_reported(self):
+        first, again = self.info(), self.info()
+        first['playlist_index'], again['playlist_index'] = 2, 5
+        with self.downloader() as y, patch('sys.stdout', new_callable=io.StringIO) as out:
+            y.process_info(first)
+            y.process_info(again)
+            y.summary()
+        lines = out.getvalue().splitlines()
+        self.assertIn('__YT_DUP__5||2|Song', lines)
+        self.assertEqual(lines[-1], '__YT_SUMMARY__1|0|0|0|2|1')
 
     def test_item_failure_is_reported_apart_and_counted(self):
         (self.dest / '.yt-sync.json').write_text(json.dumps({'version': 1, 'items': {
@@ -277,7 +316,7 @@ class SyncTests(unittest.TestCase):
         lines = out.getvalue().splitlines()
         self.assertIn('__YT_FAIL__failed|1||Song|Sync path leaves the download directory.', lines)
         self.assertIn('__YT_FAIL__unavailable|||', ''.join(lines))
-        self.assertEqual(lines[-1], '__YT_SUMMARY__0|0|1|1|2')
+        self.assertEqual(lines[-1], '__YT_SUMMARY__0|0|1|1|2|0')
 
     def test_whole_second_source_duration_rounding_is_accepted(self):
         info = self.info()
