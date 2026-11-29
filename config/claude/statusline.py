@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Claude Code status line.
 
-Layout:  <branch>  <dir>  <model> (<effort>)  5h <bar>%  7d <bar>%
+Layout:  <branch>  <dir>  <model> (<effort>)  5h <bar>% (HH:MM)  7d <bar>% (Day DD)
 
 Claude Code sends session JSON on stdin. The `rate_limits` object is only
 present after the first API response and is dropped once a window resets, so
@@ -121,6 +121,26 @@ def resolve_usage(cache, window, incoming, now):
     return max(pct for resets, pct in candidates if (resets or 0) == newest)
 
 
+def resolve_reset(cache, window, incoming, now):
+    """Newest future reset time for a window, from the payload or the cache."""
+    times = []
+    for entry in (incoming, cache.get(window)):
+        if isinstance(entry, dict):
+            resets_at = entry.get("resets_at")
+            if isinstance(resets_at, (int, float)) and resets_at > now:
+                times.append(resets_at)
+    return max(times) if times else None
+
+
+def format_reset(window, resets_at):
+    """Local reset hint: the hour for the 5h window, the weekday and day of month for 7d."""
+    if resets_at is None:
+        return ""
+    moment = time.localtime(resets_at)
+    text = time.strftime("%H:%M" if window == "five_hour" else "%a %d", moment)
+    return " {}({}){}".format(DIM, text, RESET)
+
+
 def render_bar(pct):
     pct = max(0.0, min(100.0, pct))
     filled = int(round(pct * BAR_WIDTH / 100))
@@ -230,7 +250,8 @@ def main():
         if pct is None:
             parts.append("{}{} -{}".format(DIM, label, RESET))
         else:
-            parts.append("{}{} {}{}".format(DIM, label, RESET, render_bar(pct)))
+            reset = format_reset(window, resolve_reset(cache, window, rate_limits.get(window), now))
+            parts.append("{}{} {}{}{}".format(DIM, label, RESET, render_bar(pct), reset))
 
     separator = " {}{}{} ".format(DIM, "|", RESET)
     sys.stdout.write("{}\n".format(separator.join(parts)))

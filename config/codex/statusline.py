@@ -3,7 +3,7 @@
 
 Mirrors the Claude Code status line:
 
-    <branch> | <repo tail> (<worktree>) | <model> (<effort>) | 5h <bar> <pct> | 7d <bar> <pct>
+    <branch> | <repo tail> (<worktree>) | <model> (<effort>) | 5h <bar> <pct> (HH:MM) | 7d <bar> <pct> (Day DD)
 
 Codex polls the advertised resource about once per second and sends the
 displayed thread snapshot in ``params._meta``. The rate-limit windows are only
@@ -227,6 +227,30 @@ def pick_snapshot(rate_limits):
     return None
 
 
+def resolve_reset(cache, window, incoming, now):
+    """Newest future reset time for a window, from the payload or the cache."""
+    times = []
+    for entry in (incoming, cache.get(window)):
+        if isinstance(entry, dict):
+            resets_at = entry.get("resets_at")
+            if isinstance(resets_at, (int, float)) and resets_at > now:
+                times.append(resets_at)
+    return max(times) if times else None
+
+
+def format_reset(window, resets_at):
+    """Local reset hint: the hour for 5h, the weekday and day of month for 7d."""
+    if resets_at is None:
+        return None
+    pattern = "%H:%M" if window == "five_hour" else "%a %d"
+    return "(" + time.strftime(pattern, time.localtime(resets_at)) + ")"
+
+
+def reset_hint(cache, window, incoming, now):
+    hint = format_reset(window, resolve_reset(cache, window, incoming, now))
+    return [text(hint, SUBTLE)] if hint else []
+
+
 def render(state):
     thread = state.get("thread") if isinstance(state.get("thread"), dict) else {}
     workspace = thread.get("workspace") if isinstance(thread.get("workspace"), dict) else {}
@@ -283,7 +307,8 @@ def render(state):
                         text(label, SUBTLE),
                         bar(remaining),
                         text("{:.0f}%".format(remaining), PINK),
-                    ],
+                    ]
+                    + reset_hint(cache, window, incoming[window], now),
                     gap=1,
                 )
             )
