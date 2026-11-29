@@ -1,5 +1,6 @@
 """Offline reconciliation tests using real media, ffmpeg, and yt-dlp's file downloader."""
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -252,7 +253,7 @@ class SyncTests(unittest.TestCase):
                    PYTHONDONTWRITEBYTECODE='1')
         first = subprocess.run(command, cwd=self.dest, env=env, text=True, capture_output=True)
         self.assertEqual(first.returncode, 0, first.stderr)
-        self.assertIn('__YT_DONE__Playlist/Artist - Song.webm', first.stdout)
+        self.assertIn('__YT_ITEM__downloaded|1||Playlist/Artist - Song.webm', first.stdout)
         percents = [float(line.split('|')[0].removeprefix('__YT_PROGRESS__').strip('%'))
                     for line in first.stdout.splitlines() if line.startswith('__YT_PROGRESS__')]
         self.assertGreater(len(percents), 1)
@@ -261,13 +262,38 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(percents.count(100.0), 1)
         second = subprocess.run(command, cwd=self.dest, env=env, text=True, capture_output=True)
         self.assertEqual(second.returncode, 0, second.stderr)
-        self.assertIn('Skipped (verified)', second.stdout)
-        self.assertNotIn('__YT_DONE__', second.stdout)
+        self.assertNotIn('__YT_ITEM__downloaded', second.stdout)
+        self.assertIn('__YT_ITEM__skipped|1||Playlist/Artist - Song.webm', second.stdout)
+        self.assertIn('__YT_SUMMARY__0|1|0|0|1', second.stdout)
 
-    def test_unsafe_manifest_path_and_concurrent_run_are_refused(self):
-        with self.downloader() as first:
-            with self.assertRaises(self.sync.SyncError):
-                self.downloader()
+    def test_item_failure_is_reported_apart_and_counted(self):
+        (self.dest / '.yt-sync.json').write_text(json.dumps({'version': 1, 'items': {
+            'Youtube:fixture:video': {'path': '../source.webm', 'sha256': 'a' * 64, 'duration': 2}}}))
+        with self.downloader() as y, patch('sys.stdout', new_callable=io.StringIO) as out:
+            y.params['ignoreerrors'] = True
+            y.process_info(self.info())
+            y.report_error('[youtube] abc: Video unavailable. This video is private')
+            y.summary()
+        lines = out.getvalue().splitlines()
+        self.assertIn('__YT_FAIL__failed|1||Song|Sync path leaves the download directory.', lines)
+        self.assertIn('__YT_FAIL__unavailable|||', ''.join(lines))
+        self.assertEqual(lines[-1], '__YT_SUMMARY__0|0|1|1|2')
+
+    def test_whole_second_source_duration_rounding_is_accepted(self):
+        info = self.info()
+        info['duration'] = 73
+        with patch.object(self.sync, 'probe', return_value={'streams': [{'index': 0, 'codec_type': 'audio'}]}), \
+                patch.object(self.sync.subprocess, 'run', return_value=subprocess.CompletedProcess(
+                    [], 0, stdout='out_time_us=72545000\n', stderr='')):
+            self.assertTrue(self.sync.validate(self.source, info, True))
+
+    def test_unsafe_manifest_path_refused_and_concurrent_runs_allowed(self):
+        with self.downloader() as first, self.downloader() as second:
+            first.save('Youtube:a:video', self.dest / 'a.webm', {'sha256': 'a' * 64, 'duration': 2})
+            second.save('Youtube:b:video', self.dest / 'b.webm', {'sha256': 'b' * 64, 'duration': 2})
+        items = json.loads((self.dest / '.yt-sync.json').read_text())['items']
+        self.assertEqual(set(items), {'Youtube:a:video', 'Youtube:b:video'})
+        (self.dest / '.yt-sync.json').unlink()
         (self.dest / '.yt-sync.json').write_text(json.dumps({'version': 1, 'items': {
             'Youtube:fixture:video': {'path': '../source.webm', 'sha256': 'a' * 64, 'duration': 2}}}))
         with self.downloader() as y, self.assertRaises(self.sync.SyncError):

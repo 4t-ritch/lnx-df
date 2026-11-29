@@ -29,6 +29,13 @@ if os.environ.get('YT_AUTH') and '--cookies-from-browser' not in args:
 if os.environ.get('YT_FAIL'):
     print('ERROR: unavailable video')
     sys.exit(7)
+if os.environ.get('YT_STRUCTURED'):
+    print('__YT_CHECK__1|3|P/a.ogg')
+    print('__YT_ITEM__skipped|1|3|P/a.ogg')
+    print('__YT_ITEM__downloaded|2|3|P/b.ogg')
+    print('__YT_FAIL__unavailable|||abc|Video unavailable')
+    print('__YT_SUMMARY__1|1|0|1|3')
+    sys.exit(1)
 template = args[args.index('--progress-template') + 1]
 output = args[args.index('-o') + 1]
 playlist = 'playlist' in args[-1]
@@ -253,6 +260,15 @@ class YtTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0][calls[0].index('--cookies-from-browser') + 1], 'brave')
         self.assertIn('--write-subs', calls[0])
+
+    def test_items_failures_and_summary_render_separately(self):
+        result, _ = self.run_yt('-a', 'https://example.invalid/list', YT_STRUCTURED='1')
+        out, err = result.stdout, result.stderr
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('✓\x1b[0m [2/3] P/b.ogg\n', out)
+        self.assertNotIn('a.ogg\n', out)
+        self.assertIn('abc — unavailable\n    Video unavailable\n', err)
+        self.assertIn('2 of 3: \x1b[32m1 downloaded\x1b[0m, 1 already present, \x1b[33m1 unavailable', out)
 
     def test_existing_invalid_arguments(self):
         for args in [[], ['-a', '-v', 'url'], ['--unknown', 'url']]:

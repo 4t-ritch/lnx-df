@@ -126,6 +126,14 @@ function yt --description 'yt-dlp downloader with progress and audio/video modes
     printf '\r\e[2K%s' (string shorten --max $available -- "$rendered")
   end
 
+  function __yt_counter --argument-names index total
+    if test -n "$total"
+      printf '%s/%s' $index $total
+    else
+      printf '%s' $index
+    end
+  end
+
   function __yt_run_with_custom_progress
     set -l helper $argv[1]
     set -e argv[1]
@@ -140,15 +148,51 @@ function yt --description 'yt-dlp downloader with progress and audio/video modes
       $argv 2>&1 | while read -l line
         if string match -qr '^__YT_PROGRESS__' -- $line
           __yt_render_progress $line
+        else if string match -qr '^__YT_CHECK__' -- $line
+          # Transient: overwritten by progress or the item's final line.
+          set -l f (string split -m 2 '|' -- (string replace -r '^__YT_CHECK__' '' -- "$line"))
+          set -l label (path basename -- "$f[3]")
+          if test -n "$f[1]"
+            set label "["(__yt_counter $f[1] $f[2])"] $label"
+          end
+          printf '\r\e[2K%s' (string shorten --max (math "max(1, $COLUMNS - 1)") -- "Checking $label")
+        else if string match -qr '^__YT_ITEM__' -- $line
+          set -l f (string split -m 3 '|' -- (string replace -r '^__YT_ITEM__' '' -- "$line"))
+          set -l counter (__yt_counter $f[2] $f[3])
+          if test "$f[1]" = downloaded
+            printf '\r\e[2K\e[32m✓\e[0m [%s] %s\n' $counter "$f[4]"
+          else
+            # Already-verified files stay quiet; they are counted in the summary.
+            printf '\r\e[2K\e[2m[%s] Up to date: %s\e[0m' $counter (path basename -- "$f[4]")
+          end
+        else if string match -qr '^__YT_FAIL__' -- $line
+          set -l f (string split -m 4 '|' -- (string replace -r '^__YT_FAIL__' '' -- "$line"))
+          set -l counter ''
+          if test -n "$f[2]"
+            set counter '['(__yt_counter $f[2] $f[3])'] '
+          end
+          set -l name "$f[4]"
+          test -n "$name"; or set name 'Item'
+          if test "$f[1]" = unavailable
+            printf '\r\e[2K\e[33m⊘\e[0m %s%s — unavailable\n    %s\n' "$counter" "$name" "$f[5]" >&2
+          else
+            printf '\r\e[2K\e[31m✗\e[0m %s%s — failed\n    %s\n' "$counter" "$name" "$f[5]" >&2
+          end
+        else if string match -qr '^__YT_SUMMARY__' -- $line
+          set -l f (string split '|' -- (string replace -r '^__YT_SUMMARY__' '' -- "$line"))
+          printf '\r\e[2K\n%s of %s: \e[32m%s downloaded\e[0m, %s already present' \
+            (math $f[1] + $f[2]) $f[5] $f[1] $f[2]
+          test "$f[3]" -gt 0; and printf ', \e[31m%s failed\e[0m' $f[3]
+          test "$f[4]" -gt 0; and printf ', \e[33m%s unavailable\e[0m' $f[4]
+          printf '\n'
         else if string match -qr '^__YT_DONE__' -- $line
           set -l filepath (string replace -r '^__YT_DONE__' '' -- "$line")
           printf '\r\e[2KDownloaded: %s\n' "$filepath"
         else if string match -qr '^__YT_SYNC__' -- $line
           printf '\r\e[2K%s\n' (string replace -r '^__YT_SYNC__' '' -- "$line")
         else if string match -qr '^(ERROR:|WARNING:|ERROR |WARNING )' -- $line
-          printf '\n%s\n' "$line" >&2
+          printf '\r\e[2K%s\n' "$line" >&2
         end
-
       end
 
     return $pipestatus[1]
@@ -181,7 +225,7 @@ function yt --description 'yt-dlp downloader with progress and audio/video modes
 
   __yt_run_with_custom_progress "$yt_helper" $yt_args
   set -l yt_status $status
-  functions -e __yt_render_progress __yt_run_with_custom_progress
+  functions -e __yt_render_progress __yt_run_with_custom_progress __yt_counter
 
   if test $yt_status -ne 0
     return $yt_status

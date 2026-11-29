@@ -22,6 +22,16 @@ from yt_dlp.utils import DownloadError, subtitles_filename
 MEDIA = {'.webm', '.mkv', '.mp4', '.m4a', '.ogg', '.opus', '.mp3', '.flac', '.wav', '.mov'}
 
 
+UNAVAILABLE = re.compile(
+    r'(?i)video unavailable|private video|been removed|no longer available|not available'
+    r'|terminated|copyright|members[- ]only|join this channel|blocked|age[- ]restricted'
+    r'|confirm your age|premieres? in|live event will begin|this video has been')
+
+
+def clean(text):
+    return ' '.join(str(text).split()).replace('|', '/')
+
+
 class SyncError(DownloadError):
     """An unsafe or unverifiable reconciliation operation."""
 
@@ -113,7 +123,18 @@ class ItemProgress:
             self.emit(f'__YT_PROGRESS__100.0%|NA|NA|{self.filename}')
 
 
+_PROBES = {}
+
+
 def probe(path):
+    stat = path.stat()
+    cache_key = (str(path), stat.st_size, stat.st_mtime_ns)
+    if cache_key not in _PROBES:
+        _PROBES[cache_key] = _probe(path)
+    return _PROBES[cache_key]
+
+
+def _probe(path):
     result = subprocess.run(['ffprobe', '-v', 'error', '-show_format', '-show_streams',
                              '-of', 'json', str(path)], capture_output=True, text=True)
     if result.returncode:
@@ -173,7 +194,8 @@ def validate(path, info, audio, previous=None, diagnostics=None):
         expected = finite_duration(info.get('duration'))
         if expected is None or info.get('is_live'):
             raise SyncError('Cannot verify completeness without a finite source duration (live content is not supported).')
-        tolerance = max(0.25, min(2.0, expected * 0.005))
+        # Source durations are rounded to whole seconds; allow that plus codec padding.
+        tolerance = max(1.5, min(5.0, expected * 0.01))
         if (previous and checksum == previous.get('sha256')
                 and finite_duration(previous.get('duration')) is not None
                 and abs(previous['duration'] - expected) <= tolerance):
@@ -203,6 +225,9 @@ class SyncYoutubeDL(YoutubeDL):
         params = dict(params)
         self.live_progress = '__YT_PROGRESS__' in params.get('progress_template', {}).get('download', '')
         self.current_progress = None
+        self.counts = dict(downloaded=0, skipped=0, failed=0, unavailable=0)
+        self.total = None
+        self.current = None
         if self.live_progress:
             params['noprogress'] = True
         self.root = Path(root or Path.cwd()).resolve()
@@ -212,18 +237,9 @@ class SyncYoutubeDL(YoutubeDL):
         try:
             fd = os.open(self.root / '.yt-sync.lock', os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
             self.lock = os.fdopen(fd, 'w')
-            fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             self.state_path = self.checked_path('.yt-sync.json')
-            self.state = {'version': 1, 'items': {}}
-            if self.state_path.exists():
-                self.state = json.loads(self.state_path.read_text())
-                if self.state.get('version') != 1 or not isinstance(self.state.get('items'), dict):
-                    raise ValueError('invalid state schema')
-                for entry in self.state['items'].values():
-                    if (not isinstance(entry, dict) or not isinstance(entry.get('path'), str)
-                            or not re.fullmatch(r'[0-9a-f]{64}', str(entry.get('sha256', '')))
-                            or finite_duration(entry.get('duration')) is None):
-                        raise ValueError('invalid sync item schema')
+            with self.locked():
+                self.state = self.read_state()
             super().__init__(params)
             if self.live_progress:
                 self.add_progress_hook(self.emit_progress)
@@ -232,13 +248,58 @@ class SyncYoutubeDL(YoutubeDL):
                 self.lock.close()
             if isinstance(err, CookieLoadError):
                 raise
-            raise SyncError(f'Cannot open sync state or another yt sync is running: {err}') from err
+            raise SyncError(f'Cannot open sync state: {err}') from err
+
+    @contextlib.contextmanager
+    def locked(self, key=None):
+        # Byte-range locks: offset 0 guards the state file, other offsets one item,
+        # so separate yt runs can download different items in parallel.
+        offset = 0 if key is None else 1 + int(hashlib.sha256(key.encode()).hexdigest()[:8], 16)
+        fcntl.lockf(self.lock, fcntl.LOCK_EX, 1, offset)
+        try:
+            yield
+        finally:
+            fcntl.lockf(self.lock, fcntl.LOCK_UN, 1, offset)
+
+    def read_state(self):
+        state = {'version': 1, 'items': {}}
+        if self.state_path.exists():
+            state = json.loads(self.state_path.read_text())
+            if state.get('version') != 1 or not isinstance(state.get('items'), dict):
+                raise ValueError('invalid state schema')
+            for entry in state['items'].values():
+                if (not isinstance(entry, dict) or not isinstance(entry.get('path'), str)
+                        or not re.fullmatch(r'[0-9a-f]{64}', str(entry.get('sha256', '')))
+                        or finite_duration(entry.get('duration')) is None):
+                    raise ValueError('invalid sync item schema')
+        return state
 
     def __exit__(self, *args):
         try:
             return super().__exit__(*args)
         finally:
             self.lock.close()
+
+    def trouble(self, message=None, tb=None, is_error=True):
+        # Structured, per-item error lines; the Fish side renders them apart.
+        if message is not None and is_error and str(message).lstrip().startswith(('ERROR', '\x1b')):
+            reason = clean(re.sub(r'^(\x1b\[[0-9;]*m)?ERROR:?(\x1b\[0m)?\s*', '', str(message)))
+            kind = 'unavailable' if UNAVAILABLE.search(reason) else 'failed'
+            self.counts[kind] += 1
+            index, name = self.current or ('', '')
+            print(f'__YT_FAIL__{kind}|{index}|{self.total or ""}|{clean(name)}|{reason}', flush=True)
+            message = None
+        return super().trouble(message, tb, is_error)
+
+    def emit_item(self, status, info, path):
+        self.counts[status] += 1
+        index, _ = self.current
+        print(f'__YT_ITEM__{status}|{index}|{self.total or ""}|{path.relative_to(self.root)}', flush=True)
+
+    def summary(self):
+        c = self.counts
+        print(f"__YT_SUMMARY__{c['downloaded']}|{c['skipped']}|{c['failed']}|{c['unavailable']}|"
+              f"{self.total or sum(c.values())}", flush=True)
 
     def emit_progress(self, data):
         if self.current_progress is not None:
@@ -282,7 +343,13 @@ class SyncYoutubeDL(YoutubeDL):
         return f"{info.get('extractor_key', 'Youtube')}:{info['id']}:{'audio' if self.audio else 'video'}"
 
     def save(self, key, path, health):
-        self.state['items'][key] = dict(path=str(path.relative_to(self.root)), **health)
+        with self.locked():
+            # Merge with items other concurrent runs may have saved meanwhile.
+            self.state = self.read_state()
+            self.state['items'][key] = dict(path=str(path.relative_to(self.root)), **health)
+            self._write_state()
+
+    def _write_state(self):
         with tempfile.NamedTemporaryFile(mode='w', dir=self.root, prefix='.yt-sync-', delete=False) as stream:
             temporary = Path(stream.name)
             try:
@@ -397,13 +464,32 @@ class SyncYoutubeDL(YoutubeDL):
                     print(f'__YT_SYNC__Captions: {dest.relative_to(self.root)}', flush=True)
 
     def process_info(self, info):
-        target, previous = self.locate(info)
         key = self.item_key(info)
-        print(f'__YT_SYNC__Checking: {target.relative_to(self.root)}', flush=True)
+        total = info.get('n_entries') or info.get('playlist_count')
+        if total:
+            self.total = max(self.total or 0, int(total))
+        index = info.get('playlist_index') or sum(self.counts.values()) + 1
+        self.current = (index, info.get('title') or info['id'])
+        try:
+            with self.locked(key):
+                with self.locked():
+                    self.state = self.read_state()
+                return self._process_info(info, key)
+        except SyncError as err:
+            if not self.params.get('ignoreerrors'):
+                raise
+            self.report_error(str(err).removeprefix('ERROR: '))
+        finally:
+            self.current = None
+
+    def _process_info(self, info, key):
+        target, previous = self.locate(info)
+        self.current = (self.current[0], target.name)
+        print(f'__YT_CHECK__{self.current[0]}|{self.total or ""}|{target.relative_to(self.root)}', flush=True)
         health = validate(target, info, self.audio, previous)
         if health:
             self.save(key, target, health)
-            print(f'__YT_SYNC__Skipped (verified): {target.relative_to(self.root)}', flush=True)
+            self.emit_item('skipped', info, target)
             self.sync_captions(info, target)
             return
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -442,7 +528,7 @@ class SyncYoutubeDL(YoutubeDL):
         if progress:
             progress.filename = destination.name
             progress.complete()
-        print(f'__YT_DONE__{destination.relative_to(self.root)}', flush=True)
+        self.emit_item('downloaded', info, destination)
         self.sync_captions(info, destination)
 
 
@@ -452,6 +538,10 @@ def main(argv=None):
     parsed.ydl_opts['download_archive'] = None
     # Never export browser cookies, even if a global yt-dlp config requests it.
     parsed.ydl_opts['cookiefile'] = None
+    # One failed or unavailable playlist item must not stop the rest.
+    parsed.ydl_opts['ignoreerrors'] = True
+    if parsed.ydl_opts.get('concurrent_fragment_downloads', 1) == 1:
+        parsed.ydl_opts['concurrent_fragment_downloads'] = 4
     for command in ['ffmpeg', 'ffprobe']:
         if not shutil.which(command):
             print(f'ERROR: {command} is required for verified synchronization.', file=sys.stderr)
@@ -467,9 +557,12 @@ def main(argv=None):
         with SyncYoutubeDL(parsed.ydl_opts, audio=audio) as ydl:
             if use_main:
                 restrict_youtube_cookies(ydl.cookiejar)
-            if parsed.options.load_info_filename:
-                return ydl.download_with_info_file(parsed.options.load_info_filename)
-            return ydl.download(parsed.urls)
+            try:
+                if parsed.options.load_info_filename:
+                    return ydl.download_with_info_file(parsed.options.load_info_filename)
+                return ydl.download(parsed.urls)
+            finally:
+                ydl.summary()
     except CookieLoadError:
         print('ERROR: Cannot load Brave Main cookies. Check the profile and OS keyring; no other profile or anonymous retry was used.', file=sys.stderr)
         return 1
