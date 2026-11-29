@@ -31,11 +31,15 @@ function cdx --description 'short alias for Codex in unrestrict mode'
   codex $argv
 end
 
-function claude --description 'run Claude with permission prompts disabled'
-  command claude --dangerously-skip-permissions $argv
+function claude --description 'run Claude with browser integration by default and permission prompts disabled'
+  set -l chrome_args
+  if not contains -- --no-chrome $argv; and not contains -- --chrome $argv
+    set chrome_args --chrome
+  end
+  command claude --dangerously-skip-permissions $chrome_args $argv
 end
 
-function cld --description 'short alias for Claude with permission prompts disabled'
+function cld --description 'short alias for Claude'
   claude $argv
 end
 
