@@ -548,7 +548,7 @@ hl.bind("SUPER + SHIFT" .. " + " .. "P", hl.dsp.window.pin())
 
 -- Media: restart/previous track and next track
 hl.bind(mainMod .. " + " .. "bracketleft", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-prev.sh"))
-hl.bind(mainMod .. " + " .. "bracketright", hl.dsp.exec_cmd("playerctl -p ketai,%any next"))
+hl.bind(mainMod .. " + " .. "bracketright", hl.dsp.exec_cmd("playerctl -p ketai next"))
 
 -- Cambiar al workspace local N del monitor en foco con mainMod + [0-9]
 

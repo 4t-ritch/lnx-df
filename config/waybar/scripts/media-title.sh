@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Print the current track as "artist - title", scrolling when longer than WIDTH.
 WIDTH=24
-status=$(playerctl -p ketai,%any status 2>/dev/null)
+status=$(playerctl -p ketai status 2>/dev/null)
 [ -z "$status" ] || [ "$status" = "Stopped" ] && { echo; exit 0; }
-text=$(playerctl -p ketai,%any metadata --format '{{artist}} - {{title}}' 2>/dev/null)
+text=$(playerctl -p ketai metadata --format '{{artist}} - {{title}}' 2>/dev/null)
 if [ "${#text}" -gt "$WIDTH" ]; then
   loop="$text   ·   "
   i=$(( $(date +%s) % ${#loop} ))

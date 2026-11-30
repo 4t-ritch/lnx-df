@@ -14,13 +14,13 @@ drawbox=x=21:y=17:w=6:h=30:color=white:t=fill,drawbox=x=37:y=17:w=6:h=30:color=w
   [ -s "$dst" ] && echo "$dst" || echo "$src"
 }
 show() {
-  if [ "$(playerctl -p ketai,%any status 2>/dev/null)" = "Paused" ]; then paused "$1"; else echo "$1"; fi
+  if [ "$(playerctl -p ketai status 2>/dev/null)" = "Paused" ]; then paused "$1"; else echo "$1"; fi
 }
-art=$(playerctl -p ketai,%any metadata mpris:artUrl 2>/dev/null)
+art=$(playerctl -p ketai metadata mpris:artUrl 2>/dev/null)
 if [[ "$art" == file://* ]]; then
   show "$(python3 -c 'import sys,urllib.parse;print(urllib.parse.unquote(sys.argv[1][7:]))' "$art")"; exit 0
 fi
-url=$(playerctl -p ketai,%any metadata xesam:url 2>/dev/null)
+url=$(playerctl -p ketai metadata xesam:url 2>/dev/null)
 [[ "$url" == file://* ]] || { echo; exit 0; }
 file=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.unquote(sys.argv[1][7:]))' "$url")
 out="$cache/$(printf '%s' "$file" | md5sum | cut -c1-16).jpg"
