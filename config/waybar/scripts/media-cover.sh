@@ -13,8 +13,15 @@ drawbox=x=19:y=15:w=10:h=34:color=black@0.8:t=fill,drawbox=x=35:y=15:w=10:h=34:c
 drawbox=x=21:y=17:w=6:h=30:color=white:t=fill,drawbox=x=37:y=17:w=6:h=30:color=white:t=fill" "$dst" 2>/dev/null
   [ -s "$dst" ] && echo "$dst" || echo "$src"
 }
+square() {
+  # Center-crop to a 64x64 square so video thumbnails match the paused size.
+  local src="$1" dst="${cache}/sq-$(md5sum < "$1" | cut -c1-16).png"
+  [ -s "$dst" ] || ffmpeg -loglevel error -y -i "$src" -vf "crop='min(iw,ih)':'min(iw,ih)',scale=64:64" "$dst" 2>/dev/null
+  [ -s "$dst" ] && echo "$dst" || echo "$src"
+}
 show() {
-  if [ "$(playerctl -p ketai status 2>/dev/null)" = "Paused" ]; then paused "$1"; else echo "$1"; fi
+  local sq; sq=$(square "$1")
+  if [ "$(playerctl -p ketai status 2>/dev/null)" = "Paused" ]; then paused "$sq"; else echo "$sq"; fi
 }
 art=$(playerctl -p ketai metadata mpris:artUrl 2>/dev/null)
 if [[ "$art" == file://* ]]; then
