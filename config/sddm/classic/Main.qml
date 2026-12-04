@@ -16,6 +16,9 @@ Rectangle {
     readonly property real u: Math.max(1.6, Math.min(width / 1920, height / 1080) * 1.8)
     property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
 
+    // Start with the password field focused so typing works immediately.
+    Component.onCompleted: Qt.callLater(passwordField.forceActiveFocus)
+
     function doLogin() {
         message.text = ""
         sddm.login(userField.text, passwordField.text, sessionIndex)

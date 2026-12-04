@@ -62,7 +62,7 @@ CONF
 
 cat > "$VKBD_CONF_FILE" <<CONF
 [General]
-InputMethod=qtvirtualkeyboard
+InputMethod=
 CONF
 
 echo "Installed ${THEME_NAME} with lnx_df_elegant profile."
