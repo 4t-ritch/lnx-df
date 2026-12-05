@@ -1,5 +1,6 @@
 // Plain, early-web style login: one bordered window, no blur, no rounding.
 import QtQuick 2.15
+import QtQuick.Window 2.15
 
 Rectangle {
     id: root
@@ -16,8 +17,22 @@ Rectangle {
     readonly property real u: Math.max(1.6, Math.min(width / 1920, height / 1080) * 1.8)
     property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
 
-    // Start with the password field focused so typing works immediately.
-    Component.onCompleted: Qt.callLater(passwordField.forceActiveFocus)
+    // SDDM opens one greeter per screen and Xsetup hands X keyboard focus to
+    // the Xiaomi one. Focus requested before the window is active is lost, so
+    // poll until this window is active and its password field owns focus.
+    Timer {
+        interval: 250; running: true; repeat: true
+        property int tries: 0
+        onTriggered: {
+            if (root.Window.window && root.Window.window.active) {
+                passwordField.takeFocus()
+                if (passwordField.typing)
+                    running = false
+            }
+            if (++tries >= 240)
+                running = false
+        }
+    }
 
     function doLogin() {
         message.text = ""
@@ -29,7 +44,7 @@ Rectangle {
         function onLoginFailed() {
             message.text = "Login failed."
             passwordField.text = ""
-            passwordField.forceActiveFocus()
+            passwordField.takeFocus()
         }
     }
 
@@ -91,7 +106,7 @@ Rectangle {
                 id: userField
                 text: userModel.lastUser
                 KeyNavigation.tab: passwordField
-                onAccepted: passwordField.forceActiveFocus()
+                onAccepted: passwordField.takeFocus()
             }
             Text { text: "Password:"; color: root.secondary; font.family: root.face; font.pixelSize: 13 * root.u }
             Field {
@@ -158,10 +173,12 @@ Rectangle {
             font.family: root.face
             font.pixelSize: 13 * root.u
             clip: true
-            focus: parent.focus
             passwordCharacter: "*"
             onAccepted: parent.accepted()
         }
+        readonly property bool typing: input.activeFocus
+        function takeFocus() { input.forceActiveFocus() }
+        // KeyNavigation focuses the wrapper; hand focus to the text input.
         onFocusChanged: if (focus) input.forceActiveFocus()
     }
 

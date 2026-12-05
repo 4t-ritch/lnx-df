@@ -1,0 +1,37 @@
+#!/bin/sh
+# Runs as root on the SDDM X server before the greeter appears.
+# Keyboard focus follows the pointer on the bare X server, so make the
+# Xiaomi P27FBA (DisplayPort-1 under Xorg/amdgpu) primary and park the
+# pointer at its center.
+exec >>/var/log/sddm-xsetup.log 2>&1
+echo "--- $(date) DISPLAY=$DISPLAY"
+set -x
+output=DisplayPort-1
+xrandr --output "$output" --primary
+geometry=$(xrandr | awk -v out="$output" '$1 == out { for (i = 3; i <= NF; i++) if ($i ~ /^[0-9]+x[0-9]+\+[0-9]+\+[0-9]+$/) { print $i; exit } }')
+if [ -n "$geometry" ]; then
+  w=${geometry%%x*}; rest=${geometry#*x}; h=${rest%%+*}; rest=${rest#*+}; x=${rest%%+*}; y=${rest#*+}
+  xdotool mousemove $((x + w / 2)) $((y + h / 2))
+fi
+
+# The bare X server never hands keyboard focus to the greeter, so wait for its
+# windows and focus the one under the pointer (the Xiaomi screen).
+(
+  set +x
+  for _ in $(seq 60); do
+    if xdotool search --onlyvisible --class greeter >/dev/null 2>&1; then
+      sleep 1
+      eval "$(xdotool getmouselocation --shell)"
+      echo "focusing greeter window $WINDOW"
+      xdotool windowfocus "$WINDOW"
+      # Qt only activates the window (and its focused password field) on a
+      # click, so click the empty background corner of this screen.
+      xdotool mousemove $((x + 5)) $((y + 5)) click 1 mousemove $((x + w / 2)) $((y + h / 2))
+      sleep 1
+      echo "focused window now: $(xdotool getwindowfocus)"
+      exit
+    fi
+    sleep 0.5
+  done
+  echo "greeter window not found"
+) &
