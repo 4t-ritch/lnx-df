@@ -1,15 +1,11 @@
 #!/usr/bin/env bash
 # Cicla entre los workspaces del monitor en foco (wrap local por monitor:
-# DP-2: 1 <-> 10 | HDMI-A-1: 11 <-> 20).
+# workspaces 1 <-> 10).
 # Uso: ws-cycle.sh next|prev
 set -euo pipefail
 dir="${1:-next}"
 
-monitor="$(hyprctl monitors -j | jq -r '.[] | select(.focused == true) | .name' | head -1)"
-case "$monitor" in
-  HDMI-A-1) first=11 ;;
-  *) first=1 ;;
-esac
+first=1
 last=$((first + 9))
 
 cur="$(hyprctl activeworkspace -j | jq -r '.id')"

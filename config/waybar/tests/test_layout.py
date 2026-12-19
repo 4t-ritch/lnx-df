@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class LayoutTests(unittest.TestCase):
     def test_clocks_keep_date_and_time_without_calendar(self):
         bars = json.loads((ROOT / 'config.jsonc').read_text())
-        self.assertEqual([bar['output'] for bar in bars], [['DP-2'], ['HDMI-A-1']])
+        self.assertEqual([bar['output'] for bar in bars], [['Xiaomi Corporation P27FBA-RAGL 5106500053125']])
         for bar in bars:
             with self.subTest(output=bar['output']):
                 self.assertIn('clock', bar['modules-right'])

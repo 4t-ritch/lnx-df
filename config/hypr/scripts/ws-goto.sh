@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Cambia (o mueve) al workspace local N del monitor en foco.
 # Los workspaces son independientes por monitor con IDs UNICOS:
-#   DP-2 (principal) = 1-10  |  HDMI-A-1 (TV) = 11-20
+#   Single monitor: workspaces 1-10
 # El waybar muestra numeracion local (1-10) en cada barra via defaultName.
 # Uso: ws-goto.sh [--move] N   (0 == 10)
 set -euo pipefail
@@ -30,12 +30,7 @@ if [ "$local_num" -lt 1 ] || [ "$local_num" -gt 10 ]; then
   exit 1
 fi
 
-# Monitor en foco -> offset de IDs reales
-monitor="$(hyprctl monitors -j | jq -r '.[] | select(.focused == true) | .name' | head -1)"
-case "$monitor" in
-  HDMI-A-1) offset=10 ;;
-  *) offset=0 ;;
-esac
+offset=0
 
 target=$((local_num + offset))
 if [ "$op" = "workspace" ]; then

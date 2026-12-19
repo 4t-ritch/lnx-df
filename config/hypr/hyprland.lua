@@ -31,147 +31,68 @@
 --monitor=,preferred,auto,auto
 
 hl.monitor({
-    output   = "DP-2",
+    output   = "desc:Xiaomi Corporation P27FBA-RAGL",
     mode     = "1920x1080@100",
     position = "0x0",
     scale    = 1,
 })
 
-hl.monitor({
-    output   = "HDMI-A-1",
-    mode     = "1366x768@59.79",
-    position = "1920x0",
-    scale    = 1,
-})
 
--- Workspaces independientes por monitor con IDs UNICOS (la TV TCL es 720p nativa, no puede con 1080p real)
-
--- DP-2 (principal): 1-10 | HDMI-A-1 (TV): 11-20 con defaultName 1-10 (prefijo ZWSP U+200B para
-
--- que waybar muestre numeracion local sin colisionar con los nombres del DP).
-
--- OJO: Hyprland no permite el mismo ID persistente en dos monitores (las reglas por rango/ID
-
--- se pisan entre si), por eso el offset del HDMI.
+-- Workspaces 1-10 bound to the Xiaomi monitor by description (works over DP or HDMI).
 
 hl.workspace_rule({
     workspace = 1,
-    monitor = "DP-2",
+    monitor = "desc:Xiaomi Corporation P27FBA-RAGL",
     persistent = true,
 })
 
 hl.workspace_rule({
     workspace = 2,
-    monitor = "DP-2",
+    monitor = "desc:Xiaomi Corporation P27FBA-RAGL",
     persistent = true,
 })
 
 hl.workspace_rule({
     workspace = 3,
-    monitor = "DP-2",
+    monitor = "desc:Xiaomi Corporation P27FBA-RAGL",
     persistent = true,
 })
 
 hl.workspace_rule({
     workspace = 4,
-    monitor = "DP-2",
+    monitor = "desc:Xiaomi Corporation P27FBA-RAGL",
     persistent = true,
 })
 
 hl.workspace_rule({
     workspace = 5,
-    monitor = "DP-2",
+    monitor = "desc:Xiaomi Corporation P27FBA-RAGL",
     persistent = true,
 })
 
 hl.workspace_rule({
     workspace = 6,
-    monitor = "DP-2",
+    monitor = "desc:Xiaomi Corporation P27FBA-RAGL",
 })
 
 hl.workspace_rule({
     workspace = 7,
-    monitor = "DP-2",
+    monitor = "desc:Xiaomi Corporation P27FBA-RAGL",
 })
 
 hl.workspace_rule({
     workspace = 8,
-    monitor = "DP-2",
+    monitor = "desc:Xiaomi Corporation P27FBA-RAGL",
 })
 
 hl.workspace_rule({
     workspace = 9,
-    monitor = "DP-2",
+    monitor = "desc:Xiaomi Corporation P27FBA-RAGL",
 })
 
 hl.workspace_rule({
     workspace = 10,
-    monitor = "DP-2",
-})
-
-hl.workspace_rule({
-    workspace = 11,
-    monitor = "HDMI-A-1",
-    persistent = true,
-    default_name = "​1",
-})
-
-hl.workspace_rule({
-    workspace = 12,
-    monitor = "HDMI-A-1",
-    persistent = true,
-    default_name = "​2",
-})
-
-hl.workspace_rule({
-    workspace = 13,
-    monitor = "HDMI-A-1",
-    persistent = true,
-    default_name = "​3",
-})
-
-hl.workspace_rule({
-    workspace = 14,
-    monitor = "HDMI-A-1",
-    persistent = true,
-    default_name = "​4",
-})
-
-hl.workspace_rule({
-    workspace = 15,
-    monitor = "HDMI-A-1",
-    persistent = true,
-    default_name = "​5",
-})
-
-hl.workspace_rule({
-    workspace = 16,
-    monitor = "HDMI-A-1",
-    default_name = "​6",
-})
-
-hl.workspace_rule({
-    workspace = 17,
-    monitor = "HDMI-A-1",
-    default_name = "​7",
-})
-
-hl.workspace_rule({
-    workspace = 18,
-    monitor = "HDMI-A-1",
-    default_name = "​8",
-})
-
-hl.workspace_rule({
-    workspace = 19,
-    monitor = "HDMI-A-1",
-    default_name = "​9",
-})
-
-hl.workspace_rule({
-    workspace = 20,
-    monitor = "HDMI-A-1",
-    default_name = "​10",
+    monitor = "desc:Xiaomi Corporation P27FBA-RAGL",
 })
 
 
