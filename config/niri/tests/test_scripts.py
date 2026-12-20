@@ -1,5 +1,8 @@
 import importlib.util
+import os
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -84,6 +87,37 @@ class PipTest(unittest.TestCase):
         self.assertTrue(pip.is_pip(window))
         self.assertFalse(pip.is_pip({**window, "is_floating": False}))
         self.assertFalse(pip.is_pip(None))
+
+
+class SendShortcutTest(unittest.TestCase):
+    def send(self, action, app_id):
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder, "log")
+            for name, body in (
+                ("niri", f"echo '{{\"app_id\": \"{app_id}\"}}'"),
+                ("wtype", f'echo "$*" > "{log}"'),
+            ):
+                fake = Path(folder, name)
+                fake.write_text(f"#!/bin/sh\n{body}\n")
+                fake.chmod(0o755)
+            env = {**os.environ, "PATH": f"{folder}:{os.environ['PATH']}"}
+            subprocess.run([SCRIPTS / "send-shortcut.sh", action], env=env, check=True)
+            return log.read_text().strip() if log.exists() else None
+
+    def test_apps_get_ctrl(self):
+        keys = {"copy": "c", "cut": "x", "paste": "v", "undo": "z", "redo": "y",
+                "new-tab": "t", "close-tab": "w"}
+        for action, key in keys.items():
+            self.assertEqual(self.send(action, "brave-browser"), f"-M ctrl -k {key}")
+
+    def test_terminals_get_ctrl_shift(self):
+        for action, key in {"copy": "c", "paste": "v", "new-tab": "t", "close-tab": "w"}.items():
+            self.assertEqual(self.send(action, "kitty"), f"-M ctrl -M shift -k {key}")
+        self.assertEqual(self.send("cut", "kitty"), "-M ctrl -k x")
+
+    def test_terminals_never_get_undo_or_redo(self):
+        for action in ("undo", "redo"):
+            self.assertIsNone(self.send(action, "kitty"))
 
 
 if __name__ == "__main__":

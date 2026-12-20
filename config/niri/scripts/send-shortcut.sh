@@ -1,24 +1,32 @@
 #!/usr/bin/env bash
-# Send copy, cut or paste to the focused window. niri has no send_shortcut, so use wtype.
-# Usage: send-shortcut.sh copy|cut|paste
+# Send a common Ctrl shortcut to the focused window. niri has no send_shortcut, so use wtype.
+# Usage: send-shortcut.sh copy|cut|paste|undo|redo|new-tab|close-tab
 set -euo pipefail
 
 case "${1:-}" in
   copy) key=c ;;
   cut) key=x ;;
   paste) key=v ;;
-  *) echo "Usage: send-shortcut.sh copy|cut|paste" >&2; exit 1 ;;
+  undo) key=z ;;
+  redo) key=y ;;
+  new-tab) key=t ;;
+  close-tab) key=w ;;
+  *) echo "Usage: send-shortcut.sh copy|cut|paste|undo|redo|new-tab|close-tab" >&2; exit 1 ;;
 esac
 
 if ! command -v wtype >/dev/null 2>&1; then
-  notify-send "Clipboard shortcuts" "Install wtype to use Super+C, Super+X and Super+V in niri"
+  notify-send "Clipboard shortcuts" "Install wtype to use the Super and Alt editing shortcuts in niri"
   exit 1
 fi
 
 mods=(-M ctrl)
 if [ "$key" != x ]; then
   case "$(niri msg -j focused-window | jq -r '.app_id // ""')" in
-    kitty | Alacritty | foot | org.wezfurlong.wezterm | com.mitchellh.ghostty) mods+=(-M shift) ;;
+    kitty | Alacritty | foot | org.wezfurlong.wezterm | com.mitchellh.ghostty)
+      # Ctrl+Z would suspend the running program.
+      case "$key" in z | y) exit 0 ;; esac
+      mods+=(-M shift)
+      ;;
   esac
 fi
 exec wtype "${mods[@]}" -k "$key"
