@@ -117,16 +117,22 @@ layer-rule {
 
 recent-windows {
     highlight {
-        active-color "#dedee0"
-        urgent-color "#c1c1c3"
-        padding 16
+        // niri always fills at half opacity; only the border is solid, so keep the fill thin.
+        active-color "#5c5c60"
+        urgent-color "#dedee0"
+        padding 6
         corner-radius 0
     }
 
+    previews {
+        max-height 360
+        max-scale 0.4
+    }
+
     binds {
-        // Per output, so windows hidden on Virtual-1 are not offered.
-        Alt+Tab { next-window scope="output"; }
-        Alt+Shift+Tab { previous-window scope="output"; }
+        // Starts on this workspace. While open, O widens it to the monitor.
+        Alt+Tab { next-window scope="workspace"; }
+        Alt+Shift+Tab { previous-window scope="workspace"; }
     }
 }
 
