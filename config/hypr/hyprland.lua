@@ -211,8 +211,7 @@ hl.config({
         resize_on_border = false,
         -- Please see https://wiki.hypr.land/Configuring/Tearing/ before you turn this on
         allow_tearing = false,
-        layout = "dwindle",
-        --layout = scrolling
+        layout = "scrolling",
         col = {
             active_border = "rgba(c9c9cbb3)",
             inactive_border = "rgba(c9c9cb40)",
@@ -285,9 +284,9 @@ hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQu
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
 hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesIn", enabled = true, speed = 1.21, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "slidevert" })
+hl.animation({ leaf = "workspacesIn", enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "slidevert" })
+hl.animation({ leaf = "workspacesOut", enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "slidevert" })
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
 
 -- Ref https://wiki.hypr.land/Configuring/Workspace-Rules/
@@ -386,7 +385,8 @@ hl.config({
 
 -- See https://wiki.hypr.land/Configuring/Gestures
 
-hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+hl.gesture({ fingers = 3, direction = "horizontal", action = "scroll_move" })
+hl.gesture({ fingers = 3, direction = "vertical", action = "workspace" })
 
 -- Example per-device config
 
@@ -431,11 +431,28 @@ hl.bind(mainMod .. " + " .. "R", hl.dsp.exec_cmd("~/.config/hypr/scripts/open-hy
 
 hl.bind(mainMod .. " + " .. "P", hl.dsp.window.pseudo())
 
--- dwindle
+-- Scrolling layout: stack the window into, or pull it out of, the neighboring column
+hl.bind(mainMod .. " + J", hl.dsp.layout("consume_or_expel prev"))
+hl.bind(mainMod .. " + K", hl.dsp.layout("consume_or_expel next"))
 
-hl.bind(mainMod .. " + " .. "J", hl.dsp.layout("togglesplit"))
+-- Cycle the column through the preset widths, or center it
+hl.bind(mainMod .. " + minus", hl.dsp.layout("colresize -conf"))
+hl.bind(mainMod .. " + equal", hl.dsp.layout("colresize +conf"))
+hl.bind(mainMod .. " + Z", hl.dsp.layout("center"))
 
--- dwindle
+-- Reorder columns, and windows within a column
+hl.bind(mainMod .. " + SHIFT + left", hl.dsp.layout("swapcol l"))
+hl.bind(mainMod .. " + SHIFT + right", hl.dsp.layout("swapcol r"))
+hl.bind(mainMod .. " + SHIFT + up", hl.dsp.window.move({ direction = "up" }))
+hl.bind(mainMod .. " + SHIFT + down", hl.dsp.window.move({ direction = "down" }))
+
+-- Scroll through columns with the mouse wheel
+hl.bind(mainMod .. " + SHIFT + mouse_up", hl.dsp.layout("focus l"))
+hl.bind(mainMod .. " + SHIFT + mouse_down", hl.dsp.layout("focus r"))
+
+-- Move between the vertically animated workspaces
+hl.bind(mainMod .. " + CTRL + up", hl.dsp.exec_cmd("~/.config/hypr/scripts/ws-cycle.sh prev"))
+hl.bind(mainMod .. " + CTRL + down", hl.dsp.exec_cmd("~/.config/hypr/scripts/ws-cycle.sh next"))
 
 -- Move focus with mainMod + arrow keys
 
@@ -685,6 +702,15 @@ hl.window_rule({
         pin = false,
     },
     no_focus = true,
+})
+
+-- Float Flameshot so it never joins the scrolling tape and shifts the focused column.
+hl.window_rule({
+    name = "flameshot-capture",
+    match = {
+        class = "^flameshot$",
+    },
+    float = true,
 })
 
 -- Keep Brave's picture-in-picture video out of the tiling layout.
