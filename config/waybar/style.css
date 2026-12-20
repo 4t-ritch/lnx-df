@@ -53,6 +53,20 @@ tooltip label {
   border-right: 1px solid @rule;
 }
 
+/* One clickable square per window on the active workspace. */
+#custom-window {
+  padding: 0 5px;
+  color: #77797c;
+}
+
+#custom-window:hover {
+  color: @secondary;
+}
+
+#custom-window.active {
+  color: @paper;
+}
+
 #workspaces button {
   min-width: 18px;
   margin: 2px 1px;

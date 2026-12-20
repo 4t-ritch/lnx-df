@@ -10,9 +10,116 @@
       "Xiaomi Corporation P27FBA-RAGL 5106500053125"
     ],
     "modules-left": [
-      "hyprland/workspaces"
+      "hyprland/workspaces",
+      "group/windows"
     ],
     "modules-center": [],
+    "group/windows": {
+      "orientation": "horizontal",
+      "modules": [
+        "custom/windows-daemon",
+        "custom/window#1",
+        "custom/window#2",
+        "custom/window#3",
+        "custom/window#4",
+        "custom/window#5",
+        "custom/window#6",
+        "custom/window#7",
+        "custom/window#8",
+        "custom/window#9",
+        "custom/window#10",
+        "custom/window#11",
+        "custom/window#12"
+      ]
+    },
+    "custom/windows-daemon": {
+      "exec": "~/.config/waybar/scripts/window-squares.py --daemon",
+      "restart-interval": 5
+    },
+    "custom/window#1": {
+      "exec": "~/.config/waybar/scripts/window-squares.py --slot 1",
+      "return-type": "json",
+      "restart-interval": 5,
+      "on-click": "~/.config/waybar/scripts/window-squares.py --focus 1",
+      "tooltip": false
+    },
+    "custom/window#2": {
+      "exec": "~/.config/waybar/scripts/window-squares.py --slot 2",
+      "return-type": "json",
+      "restart-interval": 5,
+      "on-click": "~/.config/waybar/scripts/window-squares.py --focus 2",
+      "tooltip": false
+    },
+    "custom/window#3": {
+      "exec": "~/.config/waybar/scripts/window-squares.py --slot 3",
+      "return-type": "json",
+      "restart-interval": 5,
+      "on-click": "~/.config/waybar/scripts/window-squares.py --focus 3",
+      "tooltip": false
+    },
+    "custom/window#4": {
+      "exec": "~/.config/waybar/scripts/window-squares.py --slot 4",
+      "return-type": "json",
+      "restart-interval": 5,
+      "on-click": "~/.config/waybar/scripts/window-squares.py --focus 4",
+      "tooltip": false
+    },
+    "custom/window#5": {
+      "exec": "~/.config/waybar/scripts/window-squares.py --slot 5",
+      "return-type": "json",
+      "restart-interval": 5,
+      "on-click": "~/.config/waybar/scripts/window-squares.py --focus 5",
+      "tooltip": false
+    },
+    "custom/window#6": {
+      "exec": "~/.config/waybar/scripts/window-squares.py --slot 6",
+      "return-type": "json",
+      "restart-interval": 5,
+      "on-click": "~/.config/waybar/scripts/window-squares.py --focus 6",
+      "tooltip": false
+    },
+    "custom/window#7": {
+      "exec": "~/.config/waybar/scripts/window-squares.py --slot 7",
+      "return-type": "json",
+      "restart-interval": 5,
+      "on-click": "~/.config/waybar/scripts/window-squares.py --focus 7",
+      "tooltip": false
+    },
+    "custom/window#8": {
+      "exec": "~/.config/waybar/scripts/window-squares.py --slot 8",
+      "return-type": "json",
+      "restart-interval": 5,
+      "on-click": "~/.config/waybar/scripts/window-squares.py --focus 8",
+      "tooltip": false
+    },
+    "custom/window#9": {
+      "exec": "~/.config/waybar/scripts/window-squares.py --slot 9",
+      "return-type": "json",
+      "restart-interval": 5,
+      "on-click": "~/.config/waybar/scripts/window-squares.py --focus 9",
+      "tooltip": false
+    },
+    "custom/window#10": {
+      "exec": "~/.config/waybar/scripts/window-squares.py --slot 10",
+      "return-type": "json",
+      "restart-interval": 5,
+      "on-click": "~/.config/waybar/scripts/window-squares.py --focus 10",
+      "tooltip": false
+    },
+    "custom/window#11": {
+      "exec": "~/.config/waybar/scripts/window-squares.py --slot 11",
+      "return-type": "json",
+      "restart-interval": 5,
+      "on-click": "~/.config/waybar/scripts/window-squares.py --focus 11",
+      "tooltip": false
+    },
+    "custom/window#12": {
+      "exec": "~/.config/waybar/scripts/window-squares.py --slot 12",
+      "return-type": "json",
+      "restart-interval": 5,
+      "on-click": "~/.config/waybar/scripts/window-squares.py --focus 12",
+      "tooltip": false
+    },
     "group/media": {
       "orientation": "horizontal",
       "modules": [
