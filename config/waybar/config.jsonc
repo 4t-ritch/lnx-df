@@ -120,35 +120,6 @@
       "on-click": "~/.config/waybar/scripts/window-squares.py --focus 12",
       "tooltip": false
     },
-    "group/media": {
-      "orientation": "horizontal",
-      "modules": [
-        "image#media-cover",
-        "custom/media",
-        "custom/media-watch"
-      ]
-    },
-    "custom/media-watch": {
-      "exec": "~/.config/waybar/scripts/media-watch.sh",
-      "format": ""
-    },
-    "image#media-cover": {
-      "exec": "~/.config/waybar/scripts/media-cover.sh",
-      "size": 20,
-      "interval": 1,
-      "on-click": "playerctl -p ketai play-pause",
-      "tooltip": false,
-      "signal": 8
-    },
-    "custom/media": {
-      "exec": "~/.config/waybar/scripts/media-title.sh",
-      "interval": 1,
-      "max-length": 30,
-      "align": 0,
-      "on-click": "playerctl -p ketai play-pause",
-      "tooltip": false,
-      "signal": 8
-    },
     "modules-right": [
       "tray",
       "custom/keyboard",
