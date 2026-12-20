@@ -23,6 +23,9 @@ In the overview, `H`, `J`, `K` and `L` move like the arrow keys. niri has no bin
 apply only there, so `scripts/overview-keys.py` takes the keyboard while it is open. It
 needs `gtk-layer-shell`.
 
+niri always keeps an empty workspace at the end. `Super+scroll` does not enter it past the
+fifth.
+
 ## Scratchpad
 
 niri cannot hide windows, so the scratchpad keeps them on a virtual monitor (`vkms`). It

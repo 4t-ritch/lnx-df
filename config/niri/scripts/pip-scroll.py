@@ -2,11 +2,15 @@
 """Resize the focused picture-in-picture window, or switch workspace otherwise.
 
 Usage: pip-scroll.py up|down
+
+Scrolling down stops before the empty workspace that niri always keeps at the end, except
+among the first five, which are meant to exist even when empty.
 """
 import re
 import sys
 
 from niri_ipc import action, request
+from workspace import by_id, focused, workspace_below
 
 STEP = 48
 MIN_WIDTH = 240
@@ -37,7 +41,14 @@ def main(argv):
     up = argv == ["up"]
     window = request("FocusedWindow")
     if not is_pip(window):
-        action("FocusWorkspaceUp" if up else "FocusWorkspaceDown")
+        if up:
+            action("FocusWorkspaceUp")
+            return
+        workspaces = request("Workspaces")
+        target = workspace_below(workspaces, focused(workspaces))
+        if target:
+            # By id, so that overlapping scroll steps cannot overshoot.
+            action("FocusWorkspace", reference=by_id(target))
         return
 
     output = request("FocusedOutput")["logical"]

@@ -21,6 +21,7 @@ SHADE = "niri-scratchpad-shade"  # App id of scratchpad-shade.py.
 MARGIN = 40
 GAP = 8
 BAR_HEIGHT = 30
+FIXED = 5  # Workspaces that are useful even when empty.
 
 
 def regular_workspaces(workspaces, output):
@@ -43,6 +44,16 @@ def by_id(workspace):
 
 def focused(workspaces):
     return next(w for w in workspaces if w["is_focused"])
+
+
+def workspace_below(workspaces, here):
+    """Return the workspace below, or None if it is only niri's spare empty one."""
+    regular = regular_workspaces(workspaces, here["output"])
+    for position, space in enumerate(regular, start=1):
+        if space["idx"] > here["idx"]:
+            usable = position <= FIXED or space["active_window_id"] is not None
+            return space if usable else None
+    return None
 
 
 def swap_target(workspaces, output, number):

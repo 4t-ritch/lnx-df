@@ -136,6 +136,30 @@ class OverviewKeysTest(unittest.TestCase):
 
 
 class PipTest(unittest.TestCase):
+    def below(self, idx, *occupied, spaces=6):
+        items = [
+            {**ws(i, str(i) if i <= 5 else None), "is_focused": i == idx,
+             "active_window_id": 1 if i in occupied else None}
+            for i in range(1, spaces + 1)
+        ]
+        target = workspace.workspace_below(items, items[idx - 1])
+        return target and target["idx"]
+
+    def test_scroll_down_reaches_empty_workspaces_up_to_the_fifth(self):
+        self.assertEqual([self.below(i) for i in range(1, 5)], [2, 3, 4, 5])
+
+    def test_scroll_down_enters_later_workspaces_only_with_windows(self):
+        self.assertIsNone(self.below(5))
+        self.assertEqual(self.below(5, 6, spaces=7), 6)
+        self.assertIsNone(self.below(6, 6, spaces=7))
+        self.assertIsNone(self.below(6))
+
+    def test_scroll_down_on_another_monitor_counts_its_own_workspaces(self):
+        items = [
+            {**ws(i, None, "B"), "is_focused": i == 1, "active_window_id": None} for i in (1, 2)
+        ] + [{**ws(2, "2"), "is_focused": False, "active_window_id": 1}]
+        self.assertEqual(workspace.workspace_below(items, items[0]), items[1])
+
     def test_resize_keeps_ratio_and_stays_within_limits(self):
         area = (1920, 1080)
         self.assertEqual(pip.resized((480, 270), 48, area), (528, 297))
