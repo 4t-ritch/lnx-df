@@ -221,6 +221,10 @@ binds {
     Mod+Shift+F hotkey-overlay-title="Maximize" { maximize-window-to-edges; }
     Mod+Left { focus-column-or-monitor-left; }
     Mod+Right { focus-column-or-monitor-right; }
+    Mod+U { focus-column-or-monitor-left; }
+    Mod+I { focus-column-or-monitor-right; }
+    Mod+Y hotkey-overlay-title="First column" { focus-column-first; }
+    Mod+O hotkey-overlay-title="Last column" { focus-column-last; }
     Mod+Up { focus-window-up; }
     Mod+Down { focus-window-down; }
     Mod+Shift+Left { move-column-left; }
