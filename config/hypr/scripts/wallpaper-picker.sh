@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# awww mistakes HOMEBREW_PREFIX for HOME, so name the cache explicitly.
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+
 wallpaper_dir="${WALLPAPER_DIR:-/home/ritch/pictures/wallpapers}"
 
 if command -v awww >/dev/null 2>&1 && command -v awww-daemon >/dev/null 2>&1; then
@@ -71,6 +74,10 @@ if [ -n "$cursor_pos" ]; then
 fi
 
 "$wallpaper_client" img "$selected" "${transition_args[@]}"
+
+if [ -n "${NIRI_SOCKET:-}" ]; then
+  "$HOME/.config/niri/scripts/backdrop.sh" "$selected" >/dev/null 2>&1 || true
+fi
 
 if [ -x "$HOME/.config/sddm/scripts/sync-current-wallpaper.sh" ]; then
   "$HOME/.config/sddm/scripts/sync-current-wallpaper.sh" "$selected" >/dev/null 2>&1 || true

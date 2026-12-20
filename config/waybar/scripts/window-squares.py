@@ -104,6 +104,15 @@ def niri_clients(windows):
     ]
 
 
+def niri_scratchpad():
+    """Return the ids kept by config/niri/scripts/workspace.py, which get no square."""
+    try:
+        with open(os.environ["NIRI_SOCKET"] + ".scratchpad") as stream:
+            return {int(key) for key in json.load(stream)}
+    except (FileNotFoundError, ValueError):
+        return set()
+
+
 def on_niri():
     return bool(os.environ.get("NIRI_SOCKET"))
 
@@ -112,7 +121,8 @@ def snapshot():
     if on_niri():
         workspace = next(w for w in niri_request("Workspaces") if w["is_focused"])
         active = workspace["active_window_id"]
-        windows = niri_clients(niri_request("Windows"))
+        hidden = niri_scratchpad()
+        windows = niri_clients(w for w in niri_request("Windows") if w["id"] not in hidden and w["app_id"] != "niri-scratchpad-shade")
         return visible_windows(windows, workspace["id"], active), active
     active = query("activewindow").get("address")
     workspace = query("activeworkspace").get("id")

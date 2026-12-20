@@ -1,10 +1,13 @@
 // Same daemons as the hyprland.start handler in config/hypr/hyprland.lua.
 // niri starts xwayland-satellite by itself.
+// Apps started over D-Bus, such as Flameshot, need the Qt theme too.
+spawn-at-startup "dbus-update-activation-environment" "--systemd" "QT_QPA_PLATFORMTHEME" "QT_STYLE_OVERRIDE"
 spawn-sh-at-startup "~/.config/waybar/scripts/start-waybar.sh"
 spawn-sh-at-startup "~/.config/waybar/scripts/audio-devices.sh --restore"
 spawn-sh-at-startup "test -x ~/.local/bin/fcitx5-no-tray && exec ~/.local/bin/fcitx5-no-tray"
 // awww mistakes HOMEBREW_PREFIX for HOME and loses its cache, so name the cache explicitly.
 spawn-sh-at-startup "XDG_CACHE_HOME=\"${XDG_CACHE_HOME:-$HOME/.cache}\" exec awww-daemon"
+spawn-sh-at-startup "~/.config/niri/scripts/backdrop.sh"
 spawn-sh-at-startup "exec /usr/lib/hyprpolkitagent/hyprpolkitagent"
 spawn-sh-at-startup "exec swaync"
 spawn-sh-at-startup "exec qpwgraph"
@@ -14,3 +17,4 @@ spawn-sh-at-startup "~/.config/control-center/lnx-control-center --daemon"
 spawn-sh-at-startup "~/.config/hypr/scripts/update-emoji-data.sh"
 spawn-sh-at-startup "exec wl-paste --type text --watch cliphist -max-items 20 store"
 spawn-sh-at-startup "exec wl-paste --type image --watch cliphist -max-items 20 store"
+spawn-sh-at-startup "exec ~/.config/niri/scripts/scratchpad-shade.py"

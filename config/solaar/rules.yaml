@@ -21,7 +21,7 @@
 ...
 ---
 - Key: [Screen Capture, pressed]
-- Execute: [flameshot, gui]
+- Execute: [/home/ritch/.config/hypr/scripts/flameshot-focused.sh]
 ...
 ---
 - Key: [Dictation, pressed]

@@ -46,6 +46,17 @@ hotkey-overlay {
     hide-not-bound
 }
 
+// Virtual monitor from the vkms module, where the scratchpad hides its windows.
+// The gap keeps the cursor out. Do not move it farther: Flameshot captures the whole area
+// spanned by the outputs, and a large one takes seconds.
+output "Virtual-1" {
+    mode "640x480"
+    position x=2500 y=1660
+    layout {
+        background-color "#1a1b1c"
+    }
+}
+
 layout {
     gaps 8
     center-focused-column "never"
@@ -87,8 +98,21 @@ layout {
 }
 
 overview {
-    zoom 0.5
+    zoom 0.45
     backdrop-color "#1a1b1c"
+
+    workspace-shadow {
+        softness 60
+        spread 8
+        offset x=0 y=12
+        color "#00000090"
+    }
+}
+
+// Blurred wallpaper behind the workspaces, drawn by scripts/backdrop.sh.
+layer-rule {
+    match namespace="^awww-daemonbackdrop$"
+    place-within-backdrop true
 }
 
 recent-windows {
@@ -100,8 +124,9 @@ recent-windows {
     }
 
     binds {
-        Alt+Tab { next-window; }
-        Alt+Shift+Tab { previous-window; }
+        // Per output, so windows hidden on Virtual-1 are not offered.
+        Alt+Tab { next-window scope="output"; }
+        Alt+Shift+Tab { previous-window scope="output"; }
     }
 }
 
@@ -135,6 +160,21 @@ window-rule {
     default-column-width { fixed 420; }
     default-window-height { fixed 285; }
     default-floating-position x=30 y=12 relative-to="top-right"
+}
+
+// Everything behind the scratchpad, dimmed and blurred (scripts/scratchpad-shade.py).
+window-rule {
+    match app-id="^niri-scratchpad-shade$"
+    open-on-output "Virtual-1"
+    open-floating true
+    open-focused false
+    border {
+        off
+    }
+    background-effect {
+        blur true
+        xray false
+    }
 }
 
 layer-rule {
@@ -187,7 +227,7 @@ binds {
 
     // Workspaces and overview
     Mod+Tab repeat=false { toggle-overview; }
-    Mod+Shift+Tab { focus-monitor-next; }
+    Mod+Shift+Tab hotkey-overlay-title="Next monitor" { spawn-sh "~/.config/niri/scripts/workspace.py next-monitor"; }
     Mod+B hotkey-overlay-title="Previous workspace" { focus-workspace-previous; }
     Mod+Ctrl+Up { focus-workspace-up; }
     Mod+Ctrl+Down { focus-workspace-down; }
@@ -231,7 +271,7 @@ binds {
 
     // Screenshots
     Alt+S hotkey-overlay-title="Capture this monitor" { spawn-sh "~/.config/hypr/scripts/flameshot-focused.sh"; }
-    Print hotkey-overlay-title="Capture with Flameshot" { spawn "flameshot" "gui"; }
+    Print hotkey-overlay-title="Capture with Flameshot" { spawn-sh "~/.config/hypr/scripts/flameshot-focused.sh"; }
     Mod+Shift+C { screenshot; }
 
     // Media

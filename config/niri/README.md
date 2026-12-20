@@ -5,11 +5,27 @@ login screen.
 
 - `base.kdl`: look, rules and keybindings.
 - `autostart.kdl`: session daemons, kept apart so `base.kdl` can run in a nested window.
-- `scripts/`: features niri lacks (scratchpad, PiP resizing, copy/paste shortcuts).
+- `scripts/`: features niri lacks (scratchpad, PiP resizing, copy/paste shortcuts) and the
+  blurred overview backdrop (`backdrop.sh`, needs ImageMagick).
 - `waybar.jq`, `waybar.css`: adapt the shared Waybar config to niri at startup.
 
 Requires `wtype` for `Super+C`, `Super+X` and `Super+V`. The cursor theme must be
 reachable from `~/.icons`, because niri does not search `~/.local/share/icons`.
+
+## Scratchpad
+
+niri cannot hide windows, so the scratchpad keeps them on a virtual monitor (`vkms`). It
+exists only while niri runs. Install its system parts once:
+
+```sh
+sudo config/niri/system/install.sh "$USER"
+```
+
+Without it the scratchpad still works, but shows up as a row in the overview.
+
+`scripts/scratchpad-shade.py` dims and blurs everything behind the open scratchpad. New
+windows join it, and switching workspace closes it. The shade steps aside while a
+scratchpad window is maximized or fullscreen.
 
 ## Checks
 
