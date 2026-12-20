@@ -1,9 +1,22 @@
 import json
+import os
 import threading
 import time
 
 from control_center.infra.commands import command_output, command_succeeds
 from control_center.services.icons import normalize_app_key
+
+
+def niri_monitor_width() -> int:
+    output = command_output(["niri", "msg", "-j", "focused-output"], timeout=1.2)
+    try:
+        return int(json.loads(output)["logical"]["width"])
+    except (ValueError, KeyError, TypeError):
+        return 0
+
+
+def focused_monitor_width() -> int:
+    return niri_monitor_width() if os.environ.get("NIRI_SOCKET") else hypr_monitor_width()
 
 
 def hypr_monitor_width() -> int:

@@ -21,7 +21,7 @@ from control_center.services.audio import (
 from control_center.services.bluetooth import (
     bluetooth_rows, bluetooth_status, connect_bluetooth, set_bluetooth_enabled,
 )
-from control_center.services.hyprland import hypr_monitor_width
+from control_center.services.hyprland import focused_monitor_width
 from control_center.services.wifi import connect_wifi, set_wifi_enabled, wifi_rows, wifi_status
 from control_center.ui.atoms.widgets import spinner_row as atom_spinner_row
 from control_center.ui.molecules.rows import detail_button_row, plain_detail_row, section_label
@@ -133,7 +133,7 @@ class ControlCenter(Gtk.Application):
             return False
         self.closing = False
         self.visible = True
-        self.monitor_width = hypr_monitor_width() or self.current_monitor_width()
+        self.monitor_width = focused_monitor_width() or self.current_monitor_width()
         self.show_main_page()
         self.window.present()
         GLib.idle_add(self.reveal_panel)
@@ -171,9 +171,9 @@ class ControlCenter(Gtk.Application):
         return self.panel_width() + PANEL_HORIZONTAL_DECORATION
 
     def current_monitor_width(self) -> int:
-        hypr_width = hypr_monitor_width()
-        if hypr_width > 0:
-            return hypr_width
+        focused_width = focused_monitor_width()
+        if focused_width > 0:
+            return focused_width
         display = Gdk.Display.get_default()
         if not display:
             return PANEL_WIDTH + PANEL_RIGHT_MARGIN
