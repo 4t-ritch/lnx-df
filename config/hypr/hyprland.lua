@@ -484,9 +484,10 @@ hl.bind("SUPER + SHIFT" .. " + " .. "F", hl.dsp.window.fullscreen({ mode = "maxi
 
 hl.bind("SUPER + SHIFT" .. " + " .. "P", hl.dsp.window.pin())
 
--- Media: restart/previous track and next track
-hl.bind(mainMod .. " + " .. "bracketleft", hl.dsp.exec_cmd("~/.config/waybar/scripts/media-prev.sh"))
-hl.bind(mainMod .. " + " .. "bracketright", hl.dsp.exec_cmd("playerctl -p ketai next"))
+-- Active media player: restart/previous track, next track and play/pause
+hl.bind(mainMod .. " + " .. "bracketleft", hl.dsp.exec_cmd("~/.config/waybar/scripts/media.sh prev"))
+hl.bind(mainMod .. " + " .. "bracketright", hl.dsp.exec_cmd("~/.config/waybar/scripts/media.sh next"))
+hl.bind(mainMod .. " + " .. "backslash", hl.dsp.exec_cmd("~/.config/waybar/scripts/media.sh play-pause"))
 
 -- Cambiar al workspace local N del monitor en foco con mainMod + [0-9]
 
@@ -814,6 +815,7 @@ hl.config({
 hl.on("hyprland.start", function()
     hl.exec_cmd("sh -c 'sleep 2; hyprctl setcursor \"$HYPRCURSOR_THEME\" \"${HYPRCURSOR_SIZE:-24}\"'")
     hl.exec_cmd("~/.config/waybar/scripts/start-waybar.sh")
+    hl.exec_cmd("playerctld daemon")
     hl.exec_cmd("~/.config/waybar/scripts/audio-devices.sh --restore")
     hl.exec_cmd("test -x \"" .. os.getenv("HOME") .. "/.local/bin/fcitx5-no-tray\" && \"" .. os.getenv("HOME") .. "/.local/bin/fcitx5-no-tray\"")
     hl.exec_cmd("command -v awww-daemon >/dev/null 2>&1 && awww-daemon || command -v swww-daemon >/dev/null 2>&1 && swww-daemon")

@@ -3,6 +3,7 @@
 // Apps started over D-Bus, such as Flameshot, need the Qt theme too.
 spawn-at-startup "dbus-update-activation-environment" "--systemd" "QT_QPA_PLATFORMTHEME" "QT_STYLE_OVERRIDE"
 spawn-sh-at-startup "~/.config/waybar/scripts/start-waybar.sh"
+spawn-at-startup "playerctld" "daemon"
 spawn-sh-at-startup "~/.config/waybar/scripts/audio-devices.sh --restore"
 spawn-sh-at-startup "test -x ~/.local/bin/fcitx5-no-tray && exec ~/.local/bin/fcitx5-no-tray"
 // awww mistakes HOMEBREW_PREFIX for HOME and loses its cache, so name the cache explicitly.

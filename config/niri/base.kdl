@@ -284,8 +284,9 @@ binds {
     Mod+Shift+C { screenshot; }
 
     // Media
-    Mod+BracketLeft hotkey-overlay-title=null { spawn-sh "~/.config/waybar/scripts/media-prev.sh"; }
-    Mod+BracketRight hotkey-overlay-title=null { spawn "playerctl" "-p" "ketai" "next"; }
+    Mod+BracketLeft hotkey-overlay-title=null { spawn-sh "~/.config/waybar/scripts/media.sh prev"; }
+    Mod+BracketRight hotkey-overlay-title=null { spawn-sh "~/.config/waybar/scripts/media.sh next"; }
+    Mod+Backslash hotkey-overlay-title="Play or pause media" { spawn-sh "~/.config/waybar/scripts/media.sh play-pause"; }
     XF86AudioNext allow-when-locked=true hotkey-overlay-title=null { spawn "swayosd-client" "--playerctl" "next"; }
     XF86AudioPause allow-when-locked=true hotkey-overlay-title=null { spawn "swayosd-client" "--playerctl" "play-pause"; }
     XF86AudioPlay allow-when-locked=true hotkey-overlay-title=null { spawn "swayosd-client" "--playerctl" "play-pause"; }
