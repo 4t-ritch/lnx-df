@@ -37,6 +37,13 @@ input {
     focus-follows-mouse max-scroll-amount="0%"
 }
 
+gestures {
+    // The top left corner opens the overview by default.
+    hot-corners {
+        off
+    }
+}
+
 prefer-no-csd
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
