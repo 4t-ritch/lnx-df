@@ -35,7 +35,6 @@ input {
 
     // Hovering never scrolls the columns; it only focuses fully visible windows.
     focus-follows-mouse max-scroll-amount="0%"
-    warp-mouse-to-focus
 }
 
 prefer-no-csd
