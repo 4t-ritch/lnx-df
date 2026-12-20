@@ -21,6 +21,7 @@ def load(name):
 workspace = load("workspace")
 pip = load("pip-scroll")
 shade = load("scratchpad-shade")
+overview = load("overview-keys")
 
 
 def ws(number, name=None, output="A"):
@@ -116,6 +117,22 @@ class ShadeTest(unittest.TestCase):
         self.assertFalse(shade.should_adopt(self.window, ws(2), {}))
         for change in ({"is_floating": True}, {"app_id": "flameshot"}):
             self.assertFalse(shade.should_adopt({**self.window, **change}, ws(1), {}))
+
+
+class OverviewKeysTest(unittest.TestCase):
+    def test_hjkl_matches_the_arrows_even_with_caps_lock(self):
+        for letter, arrow in zip("hjkl", ("Left", "Down", "Up", "Right")):
+            self.assertIsNotNone(overview.action_for(arrow, False))
+            self.assertEqual(overview.action_for(letter, False), overview.action_for(arrow, False))
+            self.assertEqual(overview.action_for(letter.upper(), False), overview.action_for(arrow, False))
+
+    def test_niri_keys_that_close_the_overview_still_do(self):
+        for key in ("Escape", "Return"):
+            self.assertEqual(overview.action_for(key, False), "CloseOverview")
+
+    def test_other_keys_and_shortcuts_do_nothing(self):
+        self.assertIsNone(overview.action_for("a", False))
+        self.assertIsNone(overview.action_for("h", True))
 
 
 class PipTest(unittest.TestCase):
