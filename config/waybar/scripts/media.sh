@@ -15,16 +15,36 @@ for candidate in "${players[@]}"; do
   fi
 done
 
+# Tell the on-screen notice, starting it on first use.
+show_osd() {
+  local fifo="${XDG_RUNTIME_DIR:-/tmp}/media-osd-${WAYLAND_DISPLAY:-none}"
+  if [ -p "$fifo" ] && ! flock -n "$fifo.lock" true; then
+    printf '%s %s\n' "$1" "$player" 1<>"$fifo"
+  else
+    setsid -f "${MEDIA_OSD:-$(dirname "$0")/media-osd.py}" "$fifo" "$1" "$player" >/dev/null 2>&1
+  fi
+}
+
 case "${1:-}" in
   prev)
     # Restart the track, or go to the previous one when near its start.
     position="$(playerctl -p "$player" position 2>/dev/null | cut -d. -f1)"
-    if [ "${position:-0}" -gt 3 ] && playerctl -p "$player" position 0 2>/dev/null; then
-      exit 0
+    if [ "${position:-0}" -le 3 ] || ! playerctl -p "$player" position 0 2>/dev/null; then
+      playerctl -p "$player" previous || exit 1
     fi
-    playerctl -p "$player" previous
+    show_osd prev
     ;;
-  next | play-pause) playerctl -p "$player" "$1" ;;
+  next)
+    playerctl -p "$player" next || exit 1
+    show_osd next
+    ;;
+  play-pause)
+    # Players may take a moment to report the new state, so derive it from the old one.
+    state=play
+    [ "$(playerctl -p "$player" status 2>/dev/null)" != Playing ] || state=pause
+    playerctl -p "$player" play-pause || exit 1
+    show_osd "$state"
+    ;;
   *)
     echo "usage: media.sh prev|next|play-pause" >&2
     exit 2
