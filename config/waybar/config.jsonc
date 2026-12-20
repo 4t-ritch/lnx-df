@@ -180,6 +180,10 @@
     },
     "tray": {
       "icon-size": 18,
+      "icons": {
+        "bitwarden": "bitwarden-tray",
+        "flameshot": "flameshot-tray"
+      },
       "show-passive-items": true,
       "spacing": 6
     },
