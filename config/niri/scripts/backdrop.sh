@@ -38,7 +38,8 @@ if [ ! -f "$blurred" ]; then
 fi
 
 if ! awww query --namespace "$namespace" >/dev/null 2>&1; then
-  setsid awww-daemon --no-cache --namespace "$namespace" >/dev/null 2>&1 &
+  # With its own cache it restores the image on a monitor that comes back.
+  XDG_CACHE_HOME="$cache_dir" setsid awww-daemon --namespace "$namespace" >/dev/null 2>&1 &
   wait_for awww query --namespace "$namespace" >/dev/null 2>&1
 fi
 # Keep this image out of the cache the main wallpaper is restored from.

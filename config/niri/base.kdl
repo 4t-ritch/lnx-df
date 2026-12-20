@@ -4,6 +4,18 @@ output "Xiaomi Corporation P27FBA-RAGL 5106500053125" {
     position x=0 y=0
 }
 
+// Same monitor by connector: niri leaves it unnamed if both cables were plugged in at once.
+output "DP-2" {
+    mode "1920x1080@100.000"
+    scale 1
+    position x=0 y=0
+}
+output "HDMI-A-1" {
+    mode "1920x1080@100.000"
+    scale 1
+    position x=0 y=0
+}
+
 // Workspaces 1-5 always exist, as in Hyprland. niri adds the rest on demand.
 workspace "1" { open-on-output "Xiaomi Corporation P27FBA-RAGL 5106500053125"; }
 workspace "2" { open-on-output "Xiaomi Corporation P27FBA-RAGL 5106500053125"; }
@@ -50,17 +62,6 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 hotkey-overlay {
     skip-at-startup
     hide-not-bound
-}
-
-// Virtual monitor from the vkms module, where the scratchpad hides its windows.
-// The gap keeps the cursor out. Do not move it farther: Flameshot captures the whole area
-// spanned by the outputs, and a large one takes seconds.
-output "Virtual-1" {
-    mode "640x480"
-    position x=2500 y=1660
-    layout {
-        background-color "#1a1b1c"
-    }
 }
 
 layout {
@@ -166,11 +167,9 @@ window-rule {
     default-floating-position x=8 y=8 relative-to="bottom-right"
 }
 
-// Chromium's sharing bar floats over everything, so keep it out of sight. The page that
-// shares the screen has its own button to stop.
+// Chromium's sharing bar.
 window-rule {
     match title=r#" is sharing (your screen|a window)\.$"#
-    open-on-output "Virtual-1"
     open-floating true
     open-focused false
 }
@@ -181,21 +180,6 @@ window-rule {
     default-column-width { fixed 420; }
     default-window-height { fixed 285; }
     default-floating-position x=30 y=12 relative-to="top-right"
-}
-
-// Everything behind the scratchpad, dimmed and blurred (scripts/scratchpad-shade.py).
-window-rule {
-    match app-id="^niri-scratchpad-shade$"
-    open-on-output "Virtual-1"
-    open-floating true
-    open-focused false
-    border {
-        off
-    }
-    background-effect {
-        blur true
-        xray false
-    }
 }
 
 layer-rule {
@@ -288,11 +272,6 @@ binds {
     Mod+Ctrl+8 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py swap 8"; }
     Mod+Ctrl+9 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py swap 9"; }
     Mod+Ctrl+0 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py swap 10"; }
-
-    // Scratchpad, emulated with a workspace named "magic"
-    Mod+S hotkey-overlay-title="Toggle scratchpad" { spawn-sh "~/.config/niri/scripts/workspace.py scratchpad"; }
-    Mod+Shift+S hotkey-overlay-title="Send window to scratchpad" { spawn-sh "~/.config/niri/scripts/workspace.py stash"; }
-    Mod+D hotkey-overlay-title="Take window out of scratchpad" { spawn-sh "~/.config/niri/scripts/workspace.py unstash"; }
 
     // Clipboard
     Mod+X hotkey-overlay-title="Cut" { spawn-sh "~/.config/niri/scripts/send-shortcut.sh cut"; }

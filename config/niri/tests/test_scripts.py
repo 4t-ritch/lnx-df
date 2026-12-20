@@ -20,7 +20,6 @@ def load(name):
 
 workspace = load("workspace")
 pip = load("pip-scroll")
-shade = load("scratchpad-shade")
 overview = load("overview-keys")
 
 
@@ -29,10 +28,10 @@ def ws(number, name=None, output="A"):
 
 
 class WorkspaceTest(unittest.TestCase):
-    def test_nth_skips_scratchpad_and_other_outputs_and_clamps(self):
-        items = [ws(3), ws(1, "1"), ws(2, "magic"), ws(1, "x", "B")]
-        self.assertEqual(workspace.nth_workspace(items, "A", 2)["id"], 30)
-        self.assertEqual(workspace.nth_workspace(items, "A", 9)["id"], 30)
+    def test_nth_skips_other_outputs_and_clamps(self):
+        items = [ws(2), ws(1, "1"), ws(1, "x", "B")]
+        self.assertEqual(workspace.nth_workspace(items, "A", 2)["id"], 20)
+        self.assertEqual(workspace.nth_workspace(items, "A", 9)["id"], 20)
 
     def test_swap_target_prefers_the_name_over_the_position(self):
         items = [ws(1, "2"), ws(2, "1"), ws(3), ws(1, None, "B")]
@@ -69,54 +68,16 @@ class WorkspaceTest(unittest.TestCase):
         items = [ws(1, "1"), ws(2, "2"), ws(3)]
         self.assertEqual(self.swap(items, items[0], items[2]), [(30, "1"), (20, "2"), (10, None)])
 
-    def test_swap_ignores_itself_the_scratchpad_and_other_monitors(self):
-        items = [ws(1, "1"), ws(2, "magic")]
-        unchanged = [(10, "1"), (20, "magic")]
+    def test_swap_ignores_itself_and_other_monitors(self):
+        items = [ws(1, "1"), ws(2, "2")]
+        unchanged = [(10, "1"), (20, "2")]
         self.assertEqual(self.swap(items, items[0], items[0]), unchanged)
-        self.assertEqual(self.swap(items, items[1], items[0]), unchanged)
         self.assertEqual(self.swap(items, items[0], ws(1, "3", "B")), unchanged)
 
-    def test_storage_prefers_the_hidden_output(self):
-        pad = ws(2, "magic")
-        virtual = {**ws(1, None, workspace.HIDDEN_OUTPUT), "is_active": True}
-        self.assertIsNone(workspace.storage([ws(1, "1")]))
-        self.assertIs(workspace.storage([ws(1, "1"), pad]), pad)
-        self.assertIs(workspace.storage([pad, virtual]), virtual)
-
-    def test_layout_is_centered_and_does_not_overlap(self):
-        boxes = workspace.layout(2, (1920, 1080))
-        self.assertEqual(boxes[0][0], workspace.MARGIN)
-        self.assertEqual(boxes[1][0], boxes[0][0] + boxes[0][2] + workspace.GAP)
-        self.assertLessEqual(boxes[1][0] + boxes[1][2], 1920 - workspace.MARGIN)
-
-    def test_next_output_skips_the_hidden_one(self):
-        outputs = {
-            name: {"name": name, "logical": {"x": x, "y": 0}}
-            for name, x in (("B", 1920), ("A", 0), (workspace.HIDDEN_OUTPUT, 5000))
-        }
+    def test_next_output_goes_left_to_right_and_wraps(self):
+        outputs = {n: {"name": n, "logical": {"x": x, "y": 0}} for n, x in (("B", 1920), ("A", 0))}
         self.assertEqual(workspace.next_output(outputs, "A"), "B")
         self.assertEqual(workspace.next_output(outputs, "B"), "A")
-
-
-class ShadeTest(unittest.TestCase):
-    def setUp(self):
-        self.window = {"id": 7, "workspace_id": 10, "is_floating": False, "app_id": "kitty"}
-
-    def test_open_only_when_shade_leaves_the_hidden_output(self):
-        spaces = [ws(1), ws(2, None, workspace.HIDDEN_OUTPUT)]
-        at = lambda space: [{"id": 1, "app_id": workspace.SHADE, "workspace_id": space}]
-        self.assertEqual(shade.shown_workspace(at(10), spaces, {}), spaces[0])
-        self.assertIsNone(shade.shown_workspace(at(20), spaces, {}))
-        self.assertIsNone(shade.shown_workspace([], spaces, {}))
-        maximized = [{"id": 7, "app_id": "kitty", "workspace_id": 10}, *at(20)]
-        self.assertEqual(shade.shown_workspace(maximized, spaces, {7: 800}), spaces[0])
-
-    def test_adopts_new_tiled_windows_of_that_workspace(self):
-        self.assertTrue(shade.should_adopt(self.window, ws(1), {}))
-        self.assertFalse(shade.should_adopt(self.window, ws(1), {7: 800}))
-        self.assertFalse(shade.should_adopt(self.window, ws(2), {}))
-        for change in ({"is_floating": True}, {"app_id": "flameshot"}):
-            self.assertFalse(shade.should_adopt({**self.window, **change}, ws(1), {}))
 
 
 class OverviewKeysTest(unittest.TestCase):

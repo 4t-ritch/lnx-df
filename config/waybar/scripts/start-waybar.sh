@@ -27,7 +27,7 @@ pkill -x blueman-tray >/dev/null 2>&1 || true
 
 if [ -n "${NIRI_SOCKET:-}" ]; then
   config="${XDG_RUNTIME_DIR:-/tmp}/waybar-niri.json"
-  jq --slurpfile outputs <(niri msg -j outputs) -f "$HOME/.config/niri/waybar.jq" "$HOME/.config/waybar/config.jsonc" >"$config"
+  jq -f "$HOME/.config/niri/waybar.jq" "$HOME/.config/waybar/config.jsonc" >"$config"
   exec waybar -c "$config" -s "$HOME/.config/niri/waybar.css"
 fi
 

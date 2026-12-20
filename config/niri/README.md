@@ -5,7 +5,7 @@ login screen.
 
 - `base.kdl`: look, rules and keybindings.
 - `autostart.kdl`: session daemons, kept apart so `base.kdl` can run in a nested window.
-- `scripts/`: features niri lacks (scratchpad, PiP resizing, copy/paste shortcuts) and the
+- `scripts/`: features niri lacks (workspace swapping, PiP resizing, copy/paste shortcuts) and the
   blurred overview backdrop (`backdrop.sh`, needs ImageMagick).
 - `waybar.jq`, `waybar.css`: adapt the shared Waybar config to niri at startup.
 
@@ -26,20 +26,11 @@ needs `gtk-layer-shell`.
 niri always keeps an empty workspace at the end. `Super+scroll` does not enter it past the
 fifth.
 
-## Scratchpad
+## Changing the monitor cable
 
-niri cannot hide windows, so the scratchpad keeps them on a virtual monitor (`vkms`). It
-exists only while niri runs. Install its system parts once:
-
-```sh
-sudo config/niri/system/install.sh "$USER"
-```
-
-Without it the scratchpad still works, but shows up as a row in the overview.
-
-`scripts/scratchpad-shade.py` dims and blurs everything behind the open scratchpad. New
-windows join it, and switching workspace closes it. The shade steps aside while a
-scratchpad window is maximized or fullscreen.
+niri moves the workspaces by itself. It leaves the monitor unnamed if both cables were
+plugged in at once, so `base.kdl` repeats its settings for the `DP-2` and `HDMI-A-1`
+connectors: keep the three blocks equal. Waybar shows on every monitor.
 
 ## Screen sharing
 
@@ -48,10 +39,6 @@ Goes through `xdg-desktop-portal-gnome`. Link its preferences once:
 ```sh
 ln -s ~/dotfiles/config/xdg-desktop-portal/niri-portals.conf ~/.config/xdg-desktop-portal/
 ```
-
-In the picker, the small "Unknown" display is the scratchpad's hidden monitor. Do not share
-it: it shows the hidden windows. The browser's "is sharing your screen" bar is sent there
-too, so stop sharing from the page itself.
 
 ## Checks
 
