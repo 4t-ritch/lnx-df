@@ -182,6 +182,14 @@ window-rule {
     default-floating-position x=30 y=12 relative-to="top-right"
 }
 
+// Godot games. xwayland-satellite drops their maximize request, and their real title
+// only arrives after opening. The editor's own windows use app-id "Godot".
+window-rule {
+    match title="^Godot$"
+    exclude app-id="^Godot"
+    open-maximized-to-edges true
+}
+
 layer-rule {
     match namespace="^logout_dialog$"
     background-effect {
