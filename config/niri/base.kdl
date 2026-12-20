@@ -303,6 +303,7 @@ binds {
     Alt+Y hotkey-overlay-title="Redo" { spawn-sh "~/.config/niri/scripts/send-shortcut.sh redo"; }
     Alt+T repeat=false hotkey-overlay-title="New tab" { spawn-sh "~/.config/niri/scripts/send-shortcut.sh new-tab"; }
     Alt+W repeat=false hotkey-overlay-title="Close tab" { spawn-sh "~/.config/niri/scripts/send-shortcut.sh close-tab"; }
+    Alt+R repeat=false hotkey-overlay-title="Reload page" { spawn-sh "~/.config/niri/scripts/send-shortcut.sh reload"; }
 
     // Screenshots
     Alt+S hotkey-overlay-title="Capture this monitor" { spawn-sh "~/.config/hypr/scripts/flameshot-focused.sh"; }

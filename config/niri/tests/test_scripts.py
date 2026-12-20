@@ -106,7 +106,7 @@ class SendShortcutTest(unittest.TestCase):
 
     def test_apps_get_ctrl(self):
         keys = {"copy": "c", "cut": "x", "paste": "v", "undo": "z", "redo": "y",
-                "new-tab": "t", "close-tab": "w", "select-all": "a"}
+                "new-tab": "t", "close-tab": "w", "select-all": "a", "reload": "r"}
         for action, key in keys.items():
             self.assertEqual(self.send(action, "brave-browser"), f"-M ctrl -k {key}")
 
@@ -115,8 +115,8 @@ class SendShortcutTest(unittest.TestCase):
             self.assertEqual(self.send(action, "kitty"), f"-M ctrl -M shift -k {key}")
         self.assertEqual(self.send("cut", "kitty"), "-M ctrl -k x")
 
-    def test_terminals_never_get_undo_redo_or_select_all(self):
-        for action in ("undo", "redo", "select-all"):
+    def test_terminals_never_get_undo_redo_select_all_or_reload(self):
+        for action in ("undo", "redo", "select-all", "reload"):
             self.assertIsNone(self.send(action, "kitty"))
 
 
