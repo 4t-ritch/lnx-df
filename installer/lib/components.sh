@@ -600,7 +600,26 @@ install_dotfiles() {
   ensure_symlink "${CONFIG_ROOT}/codex/statusline.py" "${HOME}/.codex/statusline.py"
   ensure_symlink "${CONFIG_ROOT}/codex/themes/ritch-rose.tmTheme" "${HOME}/.codex/themes/ritch-rose.tmTheme"
 
+  apply_brave_shortcuts
   install_arch_aur_guard
+}
+
+# Optional: a missing or open Brave never fails the dotfiles component.
+apply_brave_shortcuts() {
+  local script="${CONFIG_ROOT}/brave/apply-shortcuts.py"
+
+  if [[ ! -d "${INSTALL_USER_HOME}/.var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser" ]]; then
+    log "Brave Flatpak has no profiles yet; after opening it once, run ${script}"
+    return 0
+  fi
+
+  if ! command_exists python3; then
+    warn "python3 is missing; Brave shortcuts were not applied. Run ${script} later"
+    return 0
+  fi
+
+  run_as_install_user env HOME="${INSTALL_USER_HOME}" python3 "$script" ||
+    warn "Brave shortcuts were not applied. Close Brave and run ${script}"
 }
 
 uninstall_dotfiles() {

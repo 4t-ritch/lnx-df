@@ -2,7 +2,7 @@
 
 Brave rewrites its `Preferences` file and keeps private data in it, so it is not symlinked.
 `shortcuts.json` holds only the custom shortcuts, and a script merges them into every profile
-of the Brave Flatpak.
+of the Brave Flatpak. `install.sh` runs it with the `dotfiles` component.
 
 ```bash
 config/brave/apply-shortcuts.py --check  # show which profiles differ

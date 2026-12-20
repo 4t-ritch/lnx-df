@@ -68,6 +68,10 @@ Arch notes:
 
 Some components also use language-native installers or upstream install scripts when that is the simplest supported path, for example `rustup`, `go install`, npm global packages, or the local `.NET` installer.
 
+Brave notes:
+
+- The `dotfiles` component applies the shortcuts in `config/brave` to the Brave Flatpak profiles. If Brave is open or has no profiles yet, it says so and continues; run `config/brave/apply-shortcuts.py` later.
+
 ## Usage
 
 Run from the repo root:
