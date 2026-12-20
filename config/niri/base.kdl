@@ -295,6 +295,7 @@ binds {
     Ctrl+Semicolon hotkey-overlay-title=null { spawn "true"; }
 
     // The same keys as Cmd on a Mac, where Alt sits
+    Alt+A hotkey-overlay-title="Select all" { spawn-sh "~/.config/niri/scripts/send-shortcut.sh select-all"; }
     Alt+X hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/send-shortcut.sh cut"; }
     Alt+C hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/send-shortcut.sh copy"; }
     Alt+V hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/send-shortcut.sh paste"; }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Send a common Ctrl shortcut to the focused window. niri has no send_shortcut, so use wtype.
-# Usage: send-shortcut.sh copy|cut|paste|undo|redo|new-tab|close-tab
+# Usage: send-shortcut.sh copy|cut|paste|undo|redo|new-tab|close-tab|select-all
 set -euo pipefail
 
 case "${1:-}" in
@@ -11,7 +11,8 @@ case "${1:-}" in
   redo) key=y ;;
   new-tab) key=t ;;
   close-tab) key=w ;;
-  *) echo "Usage: send-shortcut.sh copy|cut|paste|undo|redo|new-tab|close-tab" >&2; exit 1 ;;
+  select-all) key=a ;;
+  *) echo "Usage: send-shortcut.sh copy|cut|paste|undo|redo|new-tab|close-tab|select-all" >&2; exit 1 ;;
 esac
 
 if ! command -v wtype >/dev/null 2>&1; then
@@ -23,8 +24,8 @@ mods=(-M ctrl)
 if [ "$key" != x ]; then
   case "$(niri msg -j focused-window | jq -r '.app_id // ""')" in
     kitty | Alacritty | foot | org.wezfurlong.wezterm | com.mitchellh.ghostty)
-      # Ctrl+Z would suspend the running program.
-      case "$key" in z | y) exit 0 ;; esac
+      # Ctrl+Z would suspend the running program, and kitty has no select all.
+      case "$key" in z | y | a) exit 0 ;; esac
       mods+=(-M shift)
       ;;
   esac
