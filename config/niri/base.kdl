@@ -278,6 +278,16 @@ binds {
     Mod+Shift+8 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py move 8"; }
     Mod+Shift+9 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py move 9"; }
     Mod+Shift+0 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py move 10"; }
+    Mod+Ctrl+1 hotkey-overlay-title="Swap workspace with 1-10" { spawn-sh "~/.config/niri/scripts/workspace.py swap 1"; }
+    Mod+Ctrl+2 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py swap 2"; }
+    Mod+Ctrl+3 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py swap 3"; }
+    Mod+Ctrl+4 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py swap 4"; }
+    Mod+Ctrl+5 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py swap 5"; }
+    Mod+Ctrl+6 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py swap 6"; }
+    Mod+Ctrl+7 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py swap 7"; }
+    Mod+Ctrl+8 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py swap 8"; }
+    Mod+Ctrl+9 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py swap 9"; }
+    Mod+Ctrl+0 hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/workspace.py swap 10"; }
 
     // Scratchpad, emulated with a workspace named "magic"
     Mod+S hotkey-overlay-title="Toggle scratchpad" { spawn-sh "~/.config/niri/scripts/workspace.py scratchpad"; }

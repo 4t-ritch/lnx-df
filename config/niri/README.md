@@ -12,6 +12,11 @@ login screen.
 Requires `wtype` for `Super+C`, `Super+X` and `Super+V`. The cursor theme must be
 reachable from `~/.icons`, because niri does not search `~/.local/share/icons`.
 
+## Swapping workspaces
+
+`Super+Ctrl+N` exchanges the focused workspace with workspace N, windows and number
+included, and keeps focus on it. It only works between workspaces of the same monitor.
+
 ## Scratchpad
 
 niri cannot hide windows, so the scratchpad keeps them on a virtual monitor (`vkms`). It

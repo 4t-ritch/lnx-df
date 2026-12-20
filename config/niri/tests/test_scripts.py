@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -31,6 +32,48 @@ class WorkspaceTest(unittest.TestCase):
         items = [ws(3), ws(1, "1"), ws(2, "magic"), ws(1, "x", "B")]
         self.assertEqual(workspace.nth_workspace(items, "A", 2)["id"], 30)
         self.assertEqual(workspace.nth_workspace(items, "A", 9)["id"], 30)
+
+    def test_swap_target_prefers_the_name_over_the_position(self):
+        items = [ws(1, "2"), ws(2, "1"), ws(3), ws(1, None, "B")]
+        self.assertEqual(workspace.swap_target(items, "A", 1)["id"], 20)
+        self.assertEqual(workspace.swap_target(items, "B", 2)["id"], 10)
+        self.assertEqual(workspace.swap_target(items, "A", 3)["id"], 30)
+
+    def swap(self, items, here, there):
+        """Run a swap against a fake niri and return its (id, name) rows in order."""
+        rows = [[w["id"], w["name"]] for w in items]
+
+        def fake(kind, **fields):
+            target = (fields.get("reference") or fields.get("workspace"))["Id"]
+            row = next(r for r in rows if r[0] == target)
+            if kind == "MoveWorkspaceToIndex":
+                rows.remove(row)
+                rows.insert(fields["index"] - 1, row)
+            else:
+                name = fields.get("name")
+                self.assertNotIn(name, [r[1] for r in rows if r[1]])
+                row[1] = name
+
+        with mock.patch.object(workspace, "action", fake):
+            workspace.swap(here, there)
+        return [tuple(r) for r in rows]
+
+    def test_swap_exchanges_positions_and_names_both_ways(self):
+        items = [ws(1, "1"), ws(2, "2"), ws(3, "3"), ws(4)]
+        expected = [(30, "1"), (20, "2"), (10, "3"), (40, None)]
+        self.assertEqual(self.swap(items, items[0], items[2]), expected)
+        self.assertEqual(self.swap(items, items[2], items[0]), expected)
+
+    def test_swap_with_an_unnamed_workspace_hands_over_the_name(self):
+        items = [ws(1, "1"), ws(2, "2"), ws(3)]
+        self.assertEqual(self.swap(items, items[0], items[2]), [(30, "1"), (20, "2"), (10, None)])
+
+    def test_swap_ignores_itself_the_scratchpad_and_other_monitors(self):
+        items = [ws(1, "1"), ws(2, "magic")]
+        unchanged = [(10, "1"), (20, "magic")]
+        self.assertEqual(self.swap(items, items[0], items[0]), unchanged)
+        self.assertEqual(self.swap(items, items[1], items[0]), unchanged)
+        self.assertEqual(self.swap(items, items[0], ws(1, "3", "B")), unchanged)
 
     def test_storage_prefers_the_hidden_output(self):
         pad = ws(2, "magic")

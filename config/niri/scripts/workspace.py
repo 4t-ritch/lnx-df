@@ -2,6 +2,7 @@
 """Workspace helpers that niri has no native action for.
 
 focus N / move N  act on the Nth workspace, not counting the scratchpad
+swap N            exchange the focused workspace with workspace N on the same monitor
 scratchpad        show the scratchpad windows over the current workspace, or hide them
 next-monitor      focus the next monitor, skipping the hidden one
 stash / unstash   add the focused window to the scratchpad / take it out
@@ -42,6 +43,36 @@ def by_id(workspace):
 
 def focused(workspaces):
     return next(w for w in workspaces if w["is_focused"])
+
+
+def swap_target(workspaces, output, number):
+    """Return what Super+number opens: the workspace with that name, or else the Nth."""
+    named = next((w for w in workspaces if w["name"] == str(number)), None)
+    return named or nth_workspace(workspaces, output, number)
+
+
+def rename(workspace, name):
+    if name is None:
+        action("UnsetWorkspaceName", reference=by_id(workspace))
+    else:
+        action("SetWorkspaceName", name=name, workspace=by_id(workspace))
+
+
+def swap(here, there):
+    """Exchange positions and names, so that the number keys follow the new order."""
+    if here["id"] == there["id"] or here["output"] != there["output"]:
+        return
+    if SCRATCHPAD in (here["name"], there["name"]):
+        return
+    # Names are unique, and niri drops empty workspaces without one, so both keep a
+    # temporary name until they are in place.
+    for workspace in (here, there):
+        rename(workspace, f"swap-{workspace['id']}")
+    low, high = sorted((here, there), key=lambda w: w["idx"])
+    action("MoveWorkspaceToIndex", index=low["idx"], reference=by_id(high))
+    action("MoveWorkspaceToIndex", index=high["idx"], reference=by_id(low))
+    rename(here, there["name"])
+    rename(there, here["name"])
 
 
 def storage(workspaces):
@@ -187,6 +218,9 @@ def main(argv):
         stash(workspaces)
     elif argv == ["unstash"]:
         unstash(workspaces)
+    elif len(argv) == 2 and argv[0] == "swap" and argv[1].isdigit() and int(argv[1]) > 0:
+        here = focused(workspaces)
+        swap(here, swap_target(workspaces, here["output"], int(argv[1])))
     elif len(argv) == 2 and argv[0] in ("focus", "move") and argv[1].isdigit() and int(argv[1]) > 0:
         target = by_id(nth_workspace(workspaces, focused(workspaces)["output"], int(argv[1])))
         if argv[0] == "focus":
@@ -194,7 +228,10 @@ def main(argv):
         else:
             action("MoveWindowToWorkspace", window_id=None, reference=target, focus=True)
     else:
-        sys.exit("Usage: workspace.py focus N | move N | scratchpad | next-monitor | stash | unstash")
+        sys.exit(
+            "Usage: workspace.py focus N | move N | swap N | scratchpad | next-monitor"
+            " | stash | unstash"
+        )
 
 
 if __name__ == "__main__":
