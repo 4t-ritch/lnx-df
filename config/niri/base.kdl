@@ -154,6 +154,15 @@ window-rule {
     default-floating-position x=8 y=8 relative-to="bottom-right"
 }
 
+// Chromium's sharing bar floats over everything, so keep it out of sight. The page that
+// shares the screen has its own button to stop.
+window-rule {
+    match title=r#" is sharing (your screen|a window)\.$"#
+    open-on-output "Virtual-1"
+    open-floating true
+    open-focused false
+}
+
 window-rule {
     match app-id=r#"^dev\.ritch\.ControlCenter$"#
     open-floating true

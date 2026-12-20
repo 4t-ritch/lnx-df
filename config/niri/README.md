@@ -27,6 +27,18 @@ Without it the scratchpad still works, but shows up as a row in the overview.
 windows join it, and switching workspace closes it. The shade steps aside while a
 scratchpad window is maximized or fullscreen.
 
+## Screen sharing
+
+Goes through `xdg-desktop-portal-gnome`. Link its preferences once:
+
+```sh
+ln -s ~/dotfiles/config/xdg-desktop-portal/niri-portals.conf ~/.config/xdg-desktop-portal/
+```
+
+In the picker, the small "Unknown" display is the scratchpad's hidden monitor. Do not share
+it: it shows the hidden windows. The browser's "is sharing your screen" bar is sent there
+too, so stop sharing from the page itself.
+
 ## Checks
 
 ```sh
