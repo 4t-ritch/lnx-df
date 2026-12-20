@@ -30,6 +30,12 @@ class WindowSquaresTest(unittest.TestCase):
         self.assertEqual([s["class"] for s in slots[:2]], ["inactive", "active"])
         self.assertEqual([s["text"] for s in slots], [squares.SQUARE] * 2 + [""] * (squares.SLOTS - 2))
 
+    def test_niri_windows_follow_column_order_with_floating_last(self):
+        def window(number, position):
+            return {"id": number, "workspace_id": 1, "layout": {"pos_in_scrolling_layout": position}}
+        clients = squares.niri_clients([window(1, None), window(2, [2, 1]), window(3, [1, 2]), window(4, [1, 1])])
+        self.assertEqual(squares.visible_windows(clients, 1, 2), [4, 3, 2, 1])
+
     def test_every_slot_has_a_module(self):
         bar = json.loads((PATH.parents[1] / "config.jsonc").read_text())[0]
         modules = [f"custom/window#{n}" for n in range(1, squares.SLOTS + 1)]

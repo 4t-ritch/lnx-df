@@ -7,7 +7,7 @@ run_hyprshutdown() {
   local label="$1"
   shift
 
-  if command -v hyprshutdown >/dev/null 2>&1; then
+  if [ -z "${NIRI_SOCKET:-}" ] && command -v hyprshutdown >/dev/null 2>&1; then
     exec hyprshutdown --top-label "$label" "$@"
   fi
 }
@@ -15,6 +15,9 @@ run_hyprshutdown() {
 case "$action" in
   logout)
     run_hyprshutdown 'Good night.'
+    if [ -n "${NIRI_SOCKET:-}" ]; then
+      exec niri msg action quit --skip-confirmation
+    fi
     exec hyprctl dispatch 'hl.dsp.exit()'
     ;;
   reboot)

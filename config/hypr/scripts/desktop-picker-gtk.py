@@ -404,7 +404,19 @@ def copy_text_to_clipboard(text: str) -> bool:
     return copy_bytes_to_clipboard(text.encode("utf-8"))
 
 
+def on_niri() -> bool:
+    return bool(os.environ.get("NIRI_SOCKET"))
+
+
 def target_window_selector() -> str:
+    if on_niri():
+        output = run_capture(["niri", "msg", "-j", "focused-window"])
+        try:
+            window = json.loads(output) if output else None
+        except json.JSONDecodeError:
+            return ""
+        return str(window["id"]) if window else ""
+
     output = run_capture(["hyprctl", "activewindow", "-j"])
     if not output:
         return ""
@@ -422,6 +434,12 @@ def target_window_selector() -> str:
 def paste_to_window(selector: str) -> bool:
     if not selector:
         return False
+
+    if on_niri():
+        subprocess.run(["niri", "msg", "action", "focus-window", "--id", selector], check=False)
+        time.sleep(0.04)
+        script = Path.home() / ".config/niri/scripts/send-shortcut.sh"
+        return subprocess.run([str(script), "paste"], check=False).returncode == 0
 
     subprocess.run(
         ["hyprctl", "dispatch", f'hl.dsp.focus({{window="{selector}"}})'],

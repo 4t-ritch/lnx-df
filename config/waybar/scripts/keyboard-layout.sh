@@ -2,6 +2,12 @@
 set -euo pipefail
 
 keyboard_info() {
+  if [ -n "${NIRI_SOCKET:-}" ]; then
+    niri msg -j keyboard-layouts |
+      jq -r '["", .current_idx, .names[.current_idx], "", ""] | map(tostring) | join("\t")'
+    return
+  fi
+
   hyprctl -j devices | python3 -c '
 import json
 import sys

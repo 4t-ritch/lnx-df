@@ -69,7 +69,10 @@ def query(command):
 
 
 def slot_fifo(slot):
-    directory = os.path.join(os.environ["XDG_RUNTIME_DIR"], "lnx-window-squares")
+    # One directory per compositor, so a nested session never shares FIFOs with its host.
+    directory = os.path.join(
+        os.environ["XDG_RUNTIME_DIR"], f"lnx-window-squares-{os.environ['WAYLAND_DISPLAY']}"
+    )
     os.makedirs(directory, mode=0o700, exist_ok=True)
     path = os.path.join(directory, str(slot))
     try:
@@ -79,7 +82,38 @@ def slot_fifo(slot):
     return path
 
 
+def niri_request(payload):
+    with socket.socket(socket.AF_UNIX) as conn:
+        conn.settimeout(2)
+        conn.connect(os.environ["NIRI_SOCKET"])
+        conn.sendall(json.dumps(payload).encode() + b"\n")
+        with conn.makefile("rb") as stream:
+            reply = json.loads(stream.readline())
+    return next(iter(reply["Ok"].values())) if isinstance(reply.get("Ok"), dict) else None
+
+
+def niri_clients(windows):
+    """Describe niri windows with the Hyprland fields used here; floating ones go last."""
+    return [
+        {
+            "address": w["id"],
+            "workspace": {"id": w["workspace_id"]},
+            "at": w["layout"]["pos_in_scrolling_layout"] or [float("inf"), 0],
+        }
+        for w in windows
+    ]
+
+
+def on_niri():
+    return bool(os.environ.get("NIRI_SOCKET"))
+
+
 def snapshot():
+    if on_niri():
+        workspace = next(w for w in niri_request("Workspaces") if w["is_focused"])
+        active = workspace["active_window_id"]
+        windows = niri_clients(niri_request("Windows"))
+        return visible_windows(windows, workspace["id"], active), active
     active = query("activewindow").get("address")
     workspace = query("activeworkspace").get("id")
     return visible_windows(query("clients"), workspace, active), active
@@ -87,11 +121,29 @@ def snapshot():
 
 def focus(slot):
     addresses, _ = snapshot()
-    if slot <= len(addresses):
-        cursor = query("cursorpos")
-        request(f'dispatch hl.dsp.focus({{window="address:{addresses[slot - 1]}"}})')
-        # Focusing warps the cursor; put it back so squares can be clicked in a row.
-        request(f'dispatch hl.dsp.cursor.move({{x={cursor["x"]}, y={cursor["y"]}}})')
+    if slot > len(addresses):
+        return
+    if on_niri():
+        niri_request({"Action": {"FocusWindow": {"id": addresses[slot - 1]}}})
+        return
+    cursor = query("cursorpos")
+    request(f'dispatch hl.dsp.focus({{window="address:{addresses[slot - 1]}"}})')
+    # Focusing warps the cursor; put it back so squares can be clicked in a row.
+    request(f'dispatch hl.dsp.cursor.move({{x={cursor["x"]}, y={cursor["y"]}}})')
+
+
+def connect_events(events):
+    if on_niri():
+        events.connect(os.environ["NIRI_SOCKET"])
+        events.sendall(b'"EventStream"\n')
+    else:
+        events.connect(os.path.join(socket_dir(), ".socket2.sock"))
+
+
+def is_relevant(data):
+    if on_niri():
+        return b'{"Window' in data or b'{"Workspace' in data
+    return any(line.startswith(EVENTS) for line in data.split(b"\n"))
 
 
 def daemon():
@@ -99,13 +151,13 @@ def daemon():
     fifos = [os.open(slot_fifo(n), os.O_RDWR | os.O_NONBLOCK) for n in range(1, SLOTS + 1)]
     last = [None] * SLOTS
     with socket.socket(socket.AF_UNIX) as events:
-        events.connect(os.path.join(socket_dir(), ".socket2.sock"))
+        connect_events(events)
         dirty = True
         while True:
             if dirty:
                 try:
                     lines = render(*snapshot())
-                except (OSError, ValueError):
+                except (OSError, ValueError, StopIteration):
                     lines = last
                 for slot, line in enumerate(lines):
                     if line is None or line == last[slot]:
@@ -120,7 +172,7 @@ def daemon():
                 data = events.recv(65536)
                 if not data:
                     return
-                dirty = any(line.startswith(EVENTS) for line in data.split(b"\n"))
+                dirty = is_relevant(data)
             else:
                 dirty = True
 

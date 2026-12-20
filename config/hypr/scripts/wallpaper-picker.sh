@@ -60,7 +60,10 @@ if ! pgrep -x "$wallpaper_daemon" >/dev/null 2>&1; then
   sleep 0.2
 fi
 
-cursor_pos="$(hyprctl cursorpos 2>/dev/null | tr -d ' ')"
+cursor_pos=""
+if [ -z "${NIRI_SOCKET:-}" ]; then
+  cursor_pos="$(hyprctl cursorpos 2>/dev/null | tr -d ' ')"
+fi
 transition_args=(--transition-type grow --transition-duration 0.7)
 
 if [ -n "$cursor_pos" ]; then

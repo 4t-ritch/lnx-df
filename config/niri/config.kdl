@@ -1,0 +1,4 @@
+// niri session that mirrors config/hypr/hyprland.lua.
+// Daemons live in autostart.kdl so this file can also run as a nested test window.
+include "base.kdl"
+include "autostart.kdl"

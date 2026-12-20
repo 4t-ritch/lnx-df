@@ -1,0 +1,21 @@
+/* Keeps the niri bar matching the Hyprland one. */
+@import "../waybar/style.css";
+
+/* niri labels are not centered inside min-width, so size the button by padding only. */
+#workspaces button,
+window.HDMI-A-1 #workspaces button {
+  min-width: 0;
+  padding: 0 7px;
+}
+
+/* niri always keeps a spare empty workspace at the end; show it only when focused. */
+#workspaces button.empty:last-child:not(.active),
+window.HDMI-A-1 #workspaces button.empty:last-child:not(.active) {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+#workspaces button.empty:last-child:not(.active) label {
+  font-size: 0;
+}
