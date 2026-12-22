@@ -714,6 +714,16 @@ hl.window_rule({
     float = true,
 })
 
+-- Float Bitwarden so it never shifts the tiled windows.
+hl.window_rule({
+    name = "bitwarden",
+    match = {
+        class = "^[Bb]itwarden$",
+    },
+    float = true,
+    size = { 1060, 806 },
+})
+
 -- Keep Brave's picture-in-picture video out of the tiling layout.
 hl.window_rule({
     name = "brave-picture-in-picture",

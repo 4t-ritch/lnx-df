@@ -171,6 +171,14 @@ window-rule {
 }
 
 window-rule {
+    // Bitwarden opens floating so it never shifts the columns.
+    match app-id="^[Bb]itwarden$"
+    open-floating true
+    default-column-width { fixed 1060; }
+    default-window-height { fixed 806; }
+}
+
+window-rule {
     match app-id="^flameshot$"
     open-floating true
 }
