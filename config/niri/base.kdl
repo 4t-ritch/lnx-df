@@ -155,6 +155,22 @@ window-rule {
 }
 
 window-rule {
+    // mpv always opens floating instead of taking a column.
+    match app-id="^mpv$"
+    open-floating true
+    default-column-width { fixed 1280; }
+    default-window-height { fixed 720; }
+}
+
+window-rule {
+    // Browser "open file" dialogs run yazi through the termfilechooser portal.
+    match app-id="^file-chooser$"
+    open-floating true
+    default-column-width { fixed 1400; }
+    default-window-height { fixed 800; }
+}
+
+window-rule {
     match app-id="^flameshot$"
     open-floating true
 }
@@ -206,7 +222,7 @@ binds {
     Mod+E hotkey-overlay-title="Files" { spawn "nautilus"; }
     Mod+R hotkey-overlay-title="App launcher" { spawn-sh "~/.config/hypr/scripts/open-hyprlauncher.sh"; }
     Mod+Space hotkey-overlay-title="Find a window" { spawn "rofi" "-show" "window"; }
-    Mod+A hotkey-overlay-title="Web apps" { spawn-sh "~/.config/hypr/scripts/webapp-menu.sh --menu"; }
+    Mod+Shift+A hotkey-overlay-title="Web apps" { spawn-sh "~/.config/hypr/scripts/webapp-menu.sh --menu"; }
     Mod+N hotkey-overlay-title="Control center" { spawn-sh "~/.config/control-center/lnx-control-center"; }
     Mod+Shift+W hotkey-overlay-title="Wallpaper" { spawn-sh "~/.config/hypr/scripts/wallpaper-picker.sh"; }
     Mod+Escape hotkey-overlay-title="Power menu" { spawn-sh "~/.config/hypr/scripts/power-menu-wlogout.sh"; }
@@ -219,9 +235,9 @@ binds {
     Mod+Shift+F hotkey-overlay-title="Maximize" { maximize-window-to-edges; }
     Mod+Left { focus-column-or-monitor-left; }
     Mod+Right { focus-column-or-monitor-right; }
-    Mod+U { focus-column-or-monitor-left; }
-    Mod+I { focus-column-or-monitor-right; }
-    Mod+Y hotkey-overlay-title="First column" { focus-column-first; }
+    Mod+A { focus-column-or-monitor-left; }
+    Mod+D { focus-column-or-monitor-right; }
+    Mod+I hotkey-overlay-title="First column" { focus-column-first; }
     Mod+O hotkey-overlay-title="Last column" { focus-column-last; }
     Mod+Up { focus-window-up; }
     Mod+Down { focus-window-down; }
@@ -236,7 +252,7 @@ binds {
     Mod+Minus hotkey-overlay-title="Narrower column" { switch-preset-column-width-back; }
     Mod+Equal hotkey-overlay-title="Wider column" { switch-preset-column-width; }
     Mod+Z hotkey-overlay-title="Center column" { center-column; }
-    Mod+W hotkey-overlay-title="Column as tabs" { toggle-column-tabbed-display; }
+    Mod+Shift+T hotkey-overlay-title="Column as tabs" { toggle-column-tabbed-display; }
     Mod+T { toggle-window-floating; }
     Mod+G hotkey-overlay-title="Fill the free space" { expand-column-to-available-width; }
     Mod+Shift+WheelScrollUp hotkey-overlay-title=null { focus-column-left; }
@@ -248,6 +264,8 @@ binds {
     Mod+B hotkey-overlay-title="Previous workspace" { focus-workspace-previous; }
     Mod+Ctrl+Up { focus-workspace-up; }
     Mod+Ctrl+Down { focus-workspace-down; }
+    Mod+W { focus-workspace-up; }
+    Mod+S { focus-workspace-down; }
     Mod+WheelScrollUp hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/pip-scroll.py up"; }
     Mod+WheelScrollDown hotkey-overlay-title=null { spawn-sh "~/.config/niri/scripts/pip-scroll.py down"; }
     Mod+1 { focus-workspace "1"; }

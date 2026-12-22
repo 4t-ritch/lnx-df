@@ -1,0 +1,7 @@
+[filechooser]
+cmd=/home/ritch/dotfiles/config/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh
+default_dir=$HOME
+create_help_file=0
+env=TERMCMD=kitty --class=file-chooser --title=file-chooser
+open_mode=last
+save_mode=last
