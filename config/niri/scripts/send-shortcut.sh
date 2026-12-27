@@ -21,13 +21,23 @@ if ! command -v wtype >/dev/null 2>&1; then
   exit 1
 fi
 
+# True when the clipboard offers an image and no plain text.
+clipboard_is_image() {
+  local types
+  types=$(wl-paste --list-types 2>/dev/null) || return 1
+  grep -q '^image/' <<<"$types" && ! grep -Eq '^(text/plain|UTF8_STRING|STRING|TEXT)' <<<"$types"
+}
+
 mods=(-M ctrl)
 if [ "$key" != x ]; then
   case "$(niri msg -j focused-window | jq -r '.app_id // ""')" in
     kitty | Alacritty | foot | org.wezfurlong.wezterm | com.mitchellh.ghostty)
       # Ctrl+Z would suspend the running program, and kitty has no select all or reload.
       case "$key" in z | y | a | r) exit 0 ;; esac
-      mods+=(-M shift)
+      # Terminals only paste text. Programs such as Claude Code read images themselves on Ctrl+V.
+      if [ "$key" != v ] || ! clipboard_is_image; then
+        mods+=(-M shift)
+      fi
       ;;
   esac
 fi

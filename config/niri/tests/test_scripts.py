@@ -135,11 +135,12 @@ class PipTest(unittest.TestCase):
 
 
 class SendShortcutTest(unittest.TestCase):
-    def send(self, action, app_id):
+    def send(self, action, app_id, clipboard="text/plain"):
         with tempfile.TemporaryDirectory() as folder:
             log = Path(folder, "log")
             for name, body in (
                 ("niri", f"echo '{{\"app_id\": \"{app_id}\"}}'"),
+                ("wl-paste", f"echo '{clipboard}'"),
                 ("wtype", f'echo "$*" > "{log}"'),
             ):
                 fake = Path(folder, name)
@@ -159,6 +160,13 @@ class SendShortcutTest(unittest.TestCase):
         for action, key in {"copy": "c", "paste": "v", "new-tab": "t", "close-tab": "w"}.items():
             self.assertEqual(self.send(action, "kitty"), f"-M ctrl -M shift -k {key}")
         self.assertEqual(self.send("cut", "kitty"), "-M ctrl -k x")
+
+    def test_terminals_get_ctrl_v_for_an_image_without_text(self):
+        self.assertEqual(self.send("paste", "kitty", "text/html\nimage/png"), "-M ctrl -k v")
+        self.assertEqual(self.send("paste", "kitty", "image/png\ntext/plain;charset=utf-8"),
+                         "-M ctrl -M shift -k v")
+        self.assertEqual(self.send("copy", "kitty", "image/png"), "-M ctrl -M shift -k c")
+        self.assertEqual(self.send("paste", "brave-browser", "image/png"), "-M ctrl -k v")
 
     def test_terminals_never_get_undo_redo_select_all_or_reload(self):
         for action in ("undo", "redo", "select-all", "reload"):

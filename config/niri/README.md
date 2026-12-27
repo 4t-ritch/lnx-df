@@ -12,6 +12,9 @@ login screen.
 Requires `wtype` for `Super+C`, `Super+X` and `Super+V`. The cursor theme must be
 reachable from `~/.icons`, because niri does not search `~/.local/share/icons`.
 
+In a terminal, `Super+V` sends `Ctrl+Shift+V` for text and `Ctrl+V` when the clipboard only
+holds an image, so Claude Code can attach it.
+
 ## Swapping workspaces
 
 `Super+Ctrl+N` exchanges the focused workspace with workspace N, windows and number
