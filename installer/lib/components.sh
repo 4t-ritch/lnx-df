@@ -600,6 +600,7 @@ install_dotfiles() {
   ensure_symlink "${CONFIG_ROOT}/codex/statusline.py" "${HOME}/.codex/statusline.py"
   ensure_symlink "${CONFIG_ROOT}/codex/themes/ritch-rose.tmTheme" "${HOME}/.codex/themes/ritch-rose.tmTheme"
 
+  ensure_symlink "${CONFIG_ROOT}/icons/default" "${HOME}/.local/share/icons/default"
   ensure_symlink "${CONFIG_ROOT}/mimeapps.list" "${HOME}/.config/mimeapps.list"
   ensure_symlink "${CONFIG_ROOT}/mpv/mpv.conf" "${HOME}/.config/mpv/mpv.conf"
   ensure_symlink "${CONFIG_ROOT}/yazi/yazi.toml" "${HOME}/.config/yazi/yazi.toml"

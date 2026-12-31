@@ -824,6 +824,8 @@ hl.config({
 -- Autostart
 hl.on("hyprland.start", function()
     hl.exec_cmd("sh -c 'sleep 2; hyprctl setcursor \"$HYPRCURSOR_THEME\" \"${HYPRCURSOR_SIZE:-24}\"'")
+    -- Steam's UI ignores XCURSOR_THEME and reads the cursor from the X resources.
+    hl.exec_cmd("printf 'Xcursor.theme: %s\\nXcursor.size: %s\\n' Mita 40 | xrdb -nocpp -merge -")
     hl.exec_cmd("~/.config/waybar/scripts/start-waybar.sh")
     hl.exec_cmd("playerctld daemon")
     hl.exec_cmd("~/.config/waybar/scripts/audio-devices.sh --restore")

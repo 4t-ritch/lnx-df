@@ -2,6 +2,8 @@
 // niri starts xwayland-satellite by itself.
 // Apps started over D-Bus, such as Flameshot, need the Qt theme too.
 spawn-at-startup "dbus-update-activation-environment" "--systemd" "QT_QPA_PLATFORMTHEME" "QT_STYLE_OVERRIDE"
+// Steam's UI ignores XCURSOR_THEME and reads the cursor from the X resources.
+spawn-sh-at-startup "printf 'Xcursor.theme: %s\\nXcursor.size: %s\\n' Mita 40 | xrdb -nocpp -merge -"
 spawn-sh-at-startup "~/.config/waybar/scripts/start-waybar.sh"
 spawn-at-startup "playerctld" "daemon"
 spawn-sh-at-startup "~/.config/waybar/scripts/audio-devices.sh --restore"
